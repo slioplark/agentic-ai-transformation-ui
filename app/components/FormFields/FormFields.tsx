@@ -3,7 +3,6 @@
 import DatePicker from "@app/components/DatePicker/DatePicker"
 import SelectField, { type SelectFieldOption } from "@app/components/SelectField/SelectField"
 import TextField from "@app/components/TextField/TextField"
-import Box from "@mui/material/Box"
 import Stack from "@mui/material/Stack"
 import type { TextFieldProps } from "@mui/material/TextField"
 import dayjs from "dayjs"
@@ -130,13 +129,12 @@ export default function FormFields<T extends FieldValues>({ control, configs }: 
   return (
     <Stack gap={2}>
       {configs.map(({ fields }) => (
-        <Box
+        <Stack
+          sx={{ "& > *": { flex: "1 1 auto" } }}
+          gap={2}
           key={fields.map((field) => field.name).join(":")}
-          sx={{
-            gap: 2,
-            display: "grid",
-            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${fields.length}, minmax(0, 1fr))` },
-          }}
+          flexWrap="wrap"
+          direction="row"
         >
           {fields.map((config) => (
             <FormField
@@ -145,7 +143,7 @@ export default function FormFields<T extends FieldValues>({ control, configs }: 
               control={control}
             />
           ))}
-        </Box>
+        </Stack>
       ))}
     </Stack>
   )
