@@ -3,7 +3,6 @@ import { getErrorMessage } from "@lib/api/client"
 import type { ForestNode, ForestNodeCreate, ForestNodeUpdate } from "@lib/api/forest-nodes"
 import { useSaveForestNode } from "@lib/hooks/use-forest-nodes"
 import Alert from "@mui/material/Alert"
-import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
 import Dialog from "@mui/material/Dialog"
 import DialogContent from "@mui/material/DialogContent"
@@ -187,8 +186,8 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
       </DialogTitle>
       <DialogContent>
         <Stack
-          component="form"
           gap={2}
+          component="form"
         >
           {error ? <Alert severity="error">{error}</Alert> : null}
           <FormFields

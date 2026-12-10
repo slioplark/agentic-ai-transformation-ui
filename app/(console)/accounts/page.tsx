@@ -1,6 +1,8 @@
 "use client"
 
 import PageHeader from "@(control)/components/PageHeader"
+import PaperCard from "@app/components/PaperCard/PaperCard"
+import AddIcon from "@mui/icons-material/Add"
 import EditIcon from "@mui/icons-material/Edit"
 import SearchIcon from "@mui/icons-material/Search"
 import Button from "@mui/material/Button"
@@ -12,7 +14,6 @@ import IconButton from "@mui/material/IconButton"
 import InputAdornment from "@mui/material/InputAdornment"
 import Menu from "@mui/material/Menu"
 import MenuItem from "@mui/material/MenuItem"
-import Paper from "@mui/material/Paper"
 import Stack from "@mui/material/Stack"
 import Table from "@mui/material/Table"
 import TableBody from "@mui/material/TableBody"
@@ -26,6 +27,7 @@ import Typography from "@mui/material/Typography"
 import { useState } from "react"
 import AccountInsightDrawerButton from "./AccountInsightDrawerButton"
 import AccountsHouseDrawerButton from "./AccountsHouseDrawerButton"
+import AddAccountDialog from "./AddAccountDialog"
 import { accounts as initialAccounts, roleLabels, type Account, type AccountRole } from "./data/accounts.mock"
 
 function scopeLabel(account: Account, count: number) {
@@ -37,6 +39,7 @@ function scopeLabel(account: Account, count: number) {
 export default function AccountsPage() {
   const [roleMenu, setRoleMenu] = useState<{ anchor: HTMLElement; account: Account } | null>(null)
   const [accounts, setAccounts] = useState(initialAccounts)
+  const [addOpen, setAddOpen] = useState(false)
   const [roleFilter, setRoleFilter] = useState<AccountRole | "">("")
   const [roleChange, setRoleChange] = useState<{ account: Account; role: AccountRole } | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
@@ -70,49 +73,63 @@ export default function AccountsPage() {
         gap={2}
         flexWrap="wrap"
         direction="row"
-        alignItems="flex-start"
+        alignItems="center"
+        justifyContent="space-between"
       >
-        <TextField
-          size="small"
-          label="搜尋"
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-          slotProps={{
-            input: {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    edge="end"
-                    onClick={() => setSearchQuery(searchTerm.trim().toLowerCase())}
-                  >
-                    <SearchIcon fontSize="small" />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
-        <TextField
-          select
-          size="small"
-          label="角色"
-          value={roleFilter}
-          onChange={(event) => setRoleFilter(event.target.value as AccountRole | "")}
+        <Stack
+          gap={2}
+          direction="row"
+          alignItems="center"
         >
-          <MenuItem value="">All</MenuItem>
-          {Object.entries(roleLabels).map(([value, label]) => (
-            <MenuItem
-              key={value}
-              value={value}
-            >
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
+          <TextField
+            size="small"
+            label="搜尋"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      edge="end"
+                      onClick={() => setSearchQuery(searchTerm.trim().toLowerCase())}
+                    >
+                      <SearchIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+          <TextField
+            select
+            size="small"
+            label="角色"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value as AccountRole | "")}
+          >
+            <MenuItem value="">All</MenuItem>
+            {Object.entries(roleLabels).map(([value, label]) => (
+              <MenuItem
+                key={value}
+                value={value}
+              >
+                {label}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Stack>
+        <Button
+          variant="contained"
+          onClick={() => setAddOpen(true)}
+          startIcon={<AddIcon />}
+        >
+          新增使用者
+        </Button>
       </Stack>
       <TableContainer
-        variant="outlined"
-        component={Paper}
+        sx={{ p: 0 }}
+        component={PaperCard}
       >
         <Table>
           <TableHead>
@@ -129,7 +146,7 @@ export default function AccountsPage() {
             {filteredAccounts.map((account) => (
               <TableRow key={account.user.user_id}>
                 <TableCell>
-                  <Typography variant="subtitle2">{account.user.name}</Typography>
+                  <Typography variant="subtitle2">{account.user.name || "—"}</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="subtitle2">{account.user.user_id}</Typography>
@@ -161,7 +178,7 @@ export default function AccountsPage() {
                     >
                       {scopeLabel(account, account.houseSectionIds.length)}區塊
                       <AccountsHouseDrawerButton
-                        name={account.user.name}
+                        name={account.user.name || account.user.user_id}
                         onSave={(ids) => updateScope(account.user.user_id, "houseSectionIds", ids)}
                         selectedIds={account.houseSectionIds}
                       />
@@ -179,7 +196,7 @@ export default function AccountsPage() {
                     >
                       {scopeLabel(account, account.projectIds.length)}專案
                       <AccountInsightDrawerButton
-                        name={account.user.name}
+                        name={account.user.name || account.user.user_id}
                         onSave={(ids) => updateScope(account.user.user_id, "projectIds", ids)}
                         selectedIds={account.projectIds}
                       />
@@ -198,6 +215,19 @@ export default function AccountsPage() {
           </TableBody>
         </Table>
       </TableContainer>
+      {addOpen ? (
+        <AddAccountDialog
+          onAdd={(account) => {
+            setAccounts((current) => [...current, account])
+            setSearchTerm("")
+            setSearchQuery("")
+            setRoleFilter("")
+            setAddOpen(false)
+          }}
+          onClose={() => setAddOpen(false)}
+          accounts={accounts}
+        />
+      ) : null}
       <Menu
         open={roleMenu !== null}
         anchorEl={roleMenu?.anchor}
@@ -224,7 +254,7 @@ export default function AccountsPage() {
         <DialogContent>
           <Stack gap={2}>
             <DialogContentText>
-              {roleChange ? `將 ${roleChange.account.user.name} 的角色變更為「${roleLabels[roleChange.role]}」？` : ""}
+              {roleChange ? `將 ${roleChange.account.user.name || roleChange.account.user.user_id} 的角色變更為「${roleLabels[roleChange.role]}」？` : ""}
               {roleChange?.role === "admin" ? "變更後可編輯全部區塊與專案。" : null}
               {roleChange?.role === "editor" ? "變更後可編輯已指派的區塊與專案。" : null}
               {roleChange?.role === "viewer" ? "變更後將無法編輯任何區塊與專案。" : null}
