@@ -1,110 +1,90 @@
 import HouseDrawerCard from "@(control)/house/components/HouseDrawerCard/HouseDrawerCard"
 import HouseInsightDrawerContent from "@(control)/house/components/HouseInsightDrawerContent/HouseInsightDrawerContent"
-import { domainHubs, type DomainHub, type Insight } from "@(control)/house/house.mock"
+import { useForestViews } from "@(control)/components/ForestView/useForestViews"
+import { domainHubs, type DomainHub, type Insight } from "@(control)/house/data/house.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
 import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import RankBarCompact from "@app/components/RankBar/RankBarCompact"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
 import Box from "@mui/material/Box"
 import Collapse from "@mui/material/Collapse"
+import Skeleton from "@mui/material/Skeleton"
 import Typography from "@mui/material/Typography"
 import Link from "next/link"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import pageStyles from "../../page.module.css"
+import { targetRankBars } from "@(control)/house/data/target-rank-bars"
 import styles from "./HouseInsight.module.css"
 
 const rankLabels = ["Connected", "Optimized", "Transparent", "Proactive", "Agile"]
-const rankColors = ["#c4dbea", "#8fb9d8", "#4f8fbf", "#2464a0", "#132c47"]
+const loadingRankBars = ["first", "second", "third"] as const
 const levelStatus = { 高: "success", 中: "warning", 低: "error" } as const
 
-export type InsightRanks = [number, number, number, number, number]
-
-export function InsightRankBar({ ranks }: { ranks: InsightRanks }) {
-  return (
-    <Box
-      className={styles.rankBar}
-      aria-hidden="true"
-    >
-      {ranks.map(
-        (value, index) =>
-          value > 0 && (
-            <Box
-              key={rankLabels[index]}
-              sx={{ flexGrow: value, bgcolor: rankColors[index] }}
-            />
-          ),
-      )}
-    </Box>
-  )
-}
+type InsightRanks = [number, number, number, number, number]
 
 function InsightCard({
-  insight,
   ranks,
-  rankStatus,
+  insight,
+  isLoading,
   onOpen,
 }: {
-  insight: Insight
   ranks: InsightRanks | undefined
-  rankStatus: "loading" | "unavailable" | undefined
+  insight: Insight
+  isLoading: boolean
   onOpen: (id: string) => void
 }) {
-  const total = ranks?.reduce((sum, value) => sum + value, 0)
+  const rankBars = [
+    {
+      year: "2026",
+      ranks: ranks ? Object.fromEntries(ranks.map((rank, index) => [`R${index + 1}`, rank])) : undefined,
+    },
+    ...targetRankBars,
+  ]
 
   return (
     <HouseDrawerCard
-      onClick={() => onOpen(insight.id)}
       className={styles.card}
+      onClick={() => onOpen(insight.id)}
     >
       <Typography variant="h6">
         {insight.name}{" "}
         <Typography
-          component="span"
-          variant="caption"
           color="text.secondary"
+          variant="caption"
+          component="span"
         >
           {insight.chineseName}
         </Typography>
       </Typography>
+      <Box className={styles.rankBars}>
+        {isLoading
+          ? loadingRankBars.map((key) => (
+              <Skeleton
+                sx={{ height: "10px", borderRadius: "3px" }}
+                key={key}
+                variant="rounded"
+              />
+            ))
+          : rankBars.map(({ year, ranks }) => (
+              <RankBarCompact
+                key={year}
+                ranks={ranks}
+              />
+            ))}
+      </Box>
       <Typography
-        variant="caption"
         color="text.secondary"
-      >
-        {insight.benefit}
-      </Typography>
-      {ranks ? (
-        <>
-          <InsightRankBar ranks={ranks} />
-          <Typography
-            variant="caption"
-            color="text.secondary"
-          >
-            R1 → R5（{total}）
-          </Typography>
-        </>
-      ) : (
-        <>
-          <Box className={styles.rankBar} />
-          <Typography
-            variant="caption"
-            color="text.secondary"
-          >
-            {rankStatus === "loading" ? "R1–R5 載入中" : "R1–R5 無可用資料"}
-          </Typography>
-        </>
-      )}
-      <Typography
         variant="caption"
-        color="text.secondary"
       >
         Top tasks 需求滿足度
       </Typography>
       <Box className={styles.tasks}>
         {insight.tasks.map((task) => (
           <Box
-            className={styles.task}
             key={task.name}
+            className={styles.task}
           >
             <Typography variant="caption">{task.name}</Typography>
             <StatusChip
@@ -120,16 +100,20 @@ function InsightCard({
 
 type Detail = { type: "insight"; insight: Insight; domainHub: DomainHub } | { type: "project"; projectId: string }
 
-export default function HouseInsight({
-  insights,
-  rankStatus,
-  ranksByInsight,
-}: {
-  insights: Insight[]
-  rankStatus: "loading" | "unavailable" | undefined
-  ranksByInsight: ReadonlyMap<string, InsightRanks>
-}) {
+export default function HouseInsight({ insights }: { insights: Insight[] }) {
   const [expanded, setExpanded] = useState(true)
+  const { data: forestViews, isLoading } = useForestViews()
+  const ranksByInsight = useMemo(() => {
+    const ranks = new Map<string, InsightRanks>()
+    if (!forestViews) return ranks
+
+    for (const insight of insights) {
+      const view = forestViews.find((item) => (item.insight.name ?? "—") === insight.name)
+      if (view) ranks.set(insight.id, view.currentRankCounts)
+    }
+
+    return ranks
+  }, [insights, forestViews])
   const { drawer, contentKey, isOpen, navigation, open, push } = useDrawerStack<Detail>()
   const pushProject = (projectId: string) => push({ type: "project", projectId })
   const openInsight = (id: string) => {
@@ -139,14 +123,12 @@ export default function HouseInsight({
       open({ type: "insight", insight, domainHub })
     }
   }
-  const taskRows = Math.max(1, ...insights.map((insight) => insight.tasks.length))
-
   return (
     <Box className={pageStyles.section}>
       <Box
+        sx={{ bgcolor: "info.main", color: "common.white" }}
         className={pageStyles.heading}
         onClick={() => setExpanded((current) => !current)}
-        sx={{ bgcolor: "info.main", color: "common.white" }}
       >
         <Typography variant="h6">Insight Solutions with Rx Gating</Typography>
         <Typography variant="caption">
@@ -157,16 +139,15 @@ export default function HouseInsight({
         in={expanded}
         timeout="auto"
       >
-        <Box
-          className={styles.grid}
-          sx={{ "--task-rows": taskRows }}
-        >
-          <Box className={styles.label}>
-            <Typography variant="h6">Insight</Typography>
-            <Typography variant="caption">Forest View R1→R5 能力數</Typography>
-            <Typography variant="caption">Top tasks 是否滿足</Typography>
+        <Box className={styles.grid}>
+          <Box className={styles.infoPanel}>
+            <Box className={styles.infoText}>
+              <Typography variant="h6">Insight</Typography>
+              <Typography variant="caption">Forest View R1→R5 能力數</Typography>
+              <Typography variant="caption">Top tasks 是否滿足</Typography>
+            </Box>
             <TextButton
-              sx={{ alignSelf: "flex-end", mt: "auto" }}
+              sx={{ alignSelf: "flex-end" }}
               href="/forest"
               component={Link}
             >
@@ -178,30 +159,30 @@ export default function HouseInsight({
               key={insight.id}
               ranks={ranksByInsight.get(insight.id)}
               insight={insight}
+              isLoading={isLoading}
               onOpen={openInsight}
-              rankStatus={rankStatus}
             />
           ))}
         </Box>
       </Collapse>
       <Drawer
         open={isOpen}
-        onClose={navigation.onClose}
         contentKey={contentKey}
+        onClose={navigation.onClose}
       >
         {drawer?.type === "insight" ? (
           <HouseInsightDrawerContent
             insight={drawer.insight}
             domainHub={drawer.domainHub}
-            onProject={pushProject}
             navigation={navigation}
+            onProject={pushProject}
           />
         ) : null}
         {drawer?.type === "project" ? (
           <ProjectDrawerContent
             projectId={drawer.projectId}
-            onProject={pushProject}
             navigation={navigation}
+            onProject={pushProject}
           />
         ) : null}
       </Drawer>

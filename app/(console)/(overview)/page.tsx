@@ -1,11 +1,10 @@
 "use client"
 
 import PageHeader from "@(control)/components/PageHeader"
-import type { ProjectData } from "@(control)/data/projects.mock"
+import type { ProjectData } from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
 import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
-import Stack from "@mui/material/Stack"
 import { useRouter } from "next/navigation"
 import OverMilestones from "./components/OverMilestones/OverMilestones"
 import OverviewBlocker from "./components/OverviewBlocker/OverviewBlocker"
@@ -18,7 +17,7 @@ import OverviewReporting from "./components/OverviewReporting/OverviewReporting"
 import OverviewTransformationSignalTable from "./components/OverviewTransformationSignalTable/OverviewTransformationSignalTable"
 import { decisionData, type DecisionData } from "./data/overviewDecisions.mock"
 import { kpiData, type KpiData } from "./data/overviewKpis.mock"
-import { reportingStatusMetrics, transformationSignals } from "./overview.mock"
+import { reportingStatusMetrics, transformationSignals } from "./data/overview.mock"
 import styles from "./page.module.css"
 
 type OverviewDrawerItem =
@@ -48,29 +47,27 @@ export default function HomePage() {
 
   return (
     <>
-      <Stack gap={2}>
-        <PageHeader>成效總覽</PageHeader>
-        <OverviewReporting items={reportingStatusMetrics} />
-        <section className={styles.kpiGrid}>
-          {kpiData.map((kpi) => (
-            <OverviewKpi
-              key={kpi.id}
-              kpi={kpi}
-              onClick={kpi.drawer || kpi.href ? () => handleKpiClick(kpi) : undefined}
-            />
-          ))}
-        </section>
-        <OverviewTransformationSignalTable signals={transformationSignals} />
-        <OverviewDecisions
-          decisions={decisionData}
-          onOpen={(decision) => {
-            open({ type: "decision", decisionId: decision.id })
-          }}
-        />
-        <OverMilestones onOpen={openProject} />
-        <OverviewBlocker onOpen={openProject} />
-        <OverviewHouse />
-      </Stack>
+      <PageHeader>成效總覽</PageHeader>
+      <OverviewReporting items={reportingStatusMetrics} />
+      <section className={styles.kpiGrid}>
+        {kpiData.map((kpi) => (
+          <OverviewKpi
+            key={kpi.id}
+            kpi={kpi}
+            onClick={kpi.drawer || kpi.href ? () => handleKpiClick(kpi) : undefined}
+          />
+        ))}
+      </section>
+      <OverviewTransformationSignalTable signals={transformationSignals} />
+      <OverviewDecisions
+        decisions={decisionData}
+        onOpen={(decision) => {
+          open({ type: "decision", decisionId: decision.id })
+        }}
+      />
+      <OverMilestones onOpen={openProject} />
+      <OverviewBlocker onOpen={openProject} />
+      <OverviewHouse />
       <Drawer
         open={isOpen}
         onClose={navigation.onClose}

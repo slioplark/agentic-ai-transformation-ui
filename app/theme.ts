@@ -14,7 +14,7 @@ const theme = createTheme({
   },
   components: {
     MuiButton: {
-      defaultProps: { color: "secondary" },
+      defaultProps: { color: "secondary", disableElevation: true },
     },
     MuiChip: {
       styleOverrides: {
@@ -29,6 +29,9 @@ const theme = createTheme({
           backgroundColor: theme.palette.background.default,
         }),
       },
+    },
+    MuiDialogTitle: {
+      defaultProps: { variant: "h4" },
     },
     MuiFormControl: {
       styleOverrides: {

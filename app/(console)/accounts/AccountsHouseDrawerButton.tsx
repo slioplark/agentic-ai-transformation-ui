@@ -1,6 +1,6 @@
 "use client"
 
-import { domainHubs, insights } from "@(control)/house/house.mock"
+import { domainHubs, insights } from "@(control)/house/data/house.mock"
 import Box from "@mui/material/Box"
 import Checkbox from "@mui/material/Checkbox"
 import FormControlLabel from "@mui/material/FormControlLabel"

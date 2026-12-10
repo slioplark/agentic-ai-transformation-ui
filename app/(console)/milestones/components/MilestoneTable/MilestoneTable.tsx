@@ -1,4 +1,4 @@
-import type { ProjectData } from "@(control)/data/projects.mock"
+import type { ProjectData } from "@(control)/data/projects/projects.mock"
 import { areas } from "@(control)/milestones/components/MilestoneFilterBar/MilestoneFilterBar"
 import MilestoneTableRow from "@(control)/milestones/components/MilestoneTableRow/MilestoneTableRow"
 import Paper from "@mui/material/Paper"

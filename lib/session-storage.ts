@@ -18,6 +18,7 @@ function parseStoredUser(value: unknown): User | null {
   return {
     user_id: user.user_id,
     name: user.name ?? "",
+    role: user.role ?? null,
     email: user.email ?? "",
     title: user.title ?? "",
     department: user.department ?? "",

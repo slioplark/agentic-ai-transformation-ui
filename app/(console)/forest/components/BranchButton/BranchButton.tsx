@@ -1,4 +1,4 @@
-import type { ForestInterviewStatus } from "@(control)/components/ForestView/forestViewData"
+import type { ForestNode } from "@lib/api/forest-nodes"
 import ButtonBase from "@mui/material/ButtonBase"
 import { alpha } from "@mui/material/styles"
 import type { MouseEventHandler } from "react"
@@ -11,9 +11,9 @@ type BranchButtonProps = {
   count?: number
   color?: BranchColor
   dimmed?: boolean
-  variant: ForestInterviewStatus
   disabled?: boolean
   className?: string
+  interviewStatus: ForestNode["interview_status"]
   onClick?: MouseEventHandler<HTMLButtonElement>
 }
 
@@ -22,33 +22,33 @@ export default function BranchButton({
   count,
   color,
   dimmed,
-  variant,
   disabled,
   className,
+  interviewStatus,
   onClick,
 }: BranchButtonProps) {
   return (
     <ButtonBase
+      disabled={disabled}
+      className={[styles.branch, className].filter(Boolean).join(" ")}
       sx={(theme) => {
         const palette = color
           ? theme.palette[color]
-          : { main: theme.palette.grey[500], contrastText: theme.palette.text.primary }
+          : { main: theme.palette.grey[500], contrastText: theme.palette.common.white }
 
         return {
           opacity: dimmed ? 0.28 : 1,
           transition: theme.transitions.create("opacity"),
           color:
-            variant === "pending"
+            interviewStatus === "pending"
               ? theme.palette.text.disabled
-              : variant === "ongoing"
-                ? theme.palette.text.primary
-                : palette.contrastText,
-          backgroundColor: variant === "completed" ? palette.main : alpha(palette.main, 0.16),
+              : interviewStatus === "completed"
+                ? palette.contrastText
+                : theme.palette.text.primary,
+          backgroundColor: interviewStatus === "completed" ? palette.main : alpha(palette.main, 0.16),
         }
       }}
       onClick={onClick}
-      disabled={disabled}
-      className={[styles.branch, className].filter(Boolean).join(" ")}
     >
       <span className={styles.title}>{title}</span>
       {count ? <span className={styles.count}>{count}</span> : null}

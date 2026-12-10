@@ -16,6 +16,16 @@
   border-radius: 12px;
 }
 
+.skeletons {
+  display: grid;
+  align-content: start;
+  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  gap: 4px;
+  min-height: 0;
+  overflow: auto;
+}
+
 .planning {
   background: #faf3df;
   border-color: #d6ae53;
@@ -47,28 +57,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px;
+  padding: 0 4px;
+  max-height: 28px;
 }
 
-.trunks {
+.groves {
   display: grid;
   gap: 4px;
   height: 100%;
   min-height: 0;
 }
 
-.planning .trunks,
-.customer .trunks,
-.td .trunks {
+.planning .groves,
+.customer .groves,
+.td .groves {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.planning .trunks {
+.planning .groves {
   grid-template-rows: minmax(0, 1fr);
 }
 
-.customer .trunks,
-.td .trunks {
+.customer .groves,
+.td .groves {
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
@@ -84,17 +95,17 @@
   max-height: none;
 }
 
-.ops .trunks,
-.biz .trunks {
+.ops .groves,
+.biz .groves {
   grid-auto-rows: minmax(0, 1fr);
   overflow: hidden;
 }
 
-.ops .trunks {
+.ops .groves {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.biz .trunks {
+.biz .groves {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
@@ -164,10 +175,6 @@
   max-height: none;
 }
 
-.message {
-  margin-bottom: -4px;
-}
-
 .expanded {
   grid-column: 1 / -1;
 }
@@ -191,11 +198,15 @@
     max-height: 60vh;
   }
 
-  .ops .trunks {
+  .skeletons {
+    min-height: 160px;
+  }
+
+  .ops .groves {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .biz .trunks {
+  .biz .groves {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -206,7 +217,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .biz .trunks {
+  .biz .groves {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

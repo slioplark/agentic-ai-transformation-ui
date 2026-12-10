@@ -1,5 +1,5 @@
 import { assets, coverage } from "@(control)/house/components/HouseDomainHubs/house-domain-hubs-data"
-import type { DomainHub, Insight } from "@(control)/house/house.mock"
+import type { DomainHub, Insight } from "@(control)/house/data/house.mock"
 import DrawerHeaderActions, { type DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"

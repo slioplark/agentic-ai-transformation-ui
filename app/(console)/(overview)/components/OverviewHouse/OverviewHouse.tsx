@@ -5,7 +5,7 @@ import {
   projects,
   projectStatus,
   snapshot,
-} from "@(control)/data/projects.mock"
+} from "@(control)/data/projects/projects.mock"
 import InfoNote from "@app/components/InfoNote/InfoNote"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import TextButton from "@app/components/TextButton/TextButton"

@@ -1,0 +1,11 @@
+.bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #eef3f6;
+}
+
+.segment + .segment {
+  border-left: 1px solid #fff;
+}

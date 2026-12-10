@@ -1,177 +1,152 @@
 "use client"
 
 import {
-  buildForestView,
+  type ForestBranch,
+  type ForestGrove as ForestGroveData,
   type ForestInterviewStatus,
-  type ForestLeaf,
-  type ForestProjectRoute,
-  type ForestTrunkBlueprint,
+  type ForestProjectBreadcrumb,
+  type ForestTrunk,
   type ForestViewData,
-} from "@(control)/components/ForestView/forestViewData"
+} from "@lib/types/forest-view"
+import ForestProjectFormDialog from "@(control)/components/ForestProjectFormDialog/ForestProjectFormDialog"
+import { getForestProjectBreadcrumb } from "@(control)/components/ForestView/forestViewUtils"
+import { useForestViews } from "@(control)/components/ForestView/useForestViews"
 import PageHeader from "@(control)/components/PageHeader"
-import HouseProjectFormDialog from "@(control)/house/components/HouseProjectFormDialog/HouseProjectFormDialog"
-import forestBlueprint from "@(control)/house/foreset-view.mock.json"
-import { insights } from "@(control)/house/house.mock"
-import type { Project } from "@lib/api/projects"
-import { useProjects } from "@lib/hooks/use-projects"
-import EnergySavingsLeafIcon from "@mui/icons-material/EnergySavingsLeaf"
-import FullscreenIcon from "@mui/icons-material/Fullscreen"
-import FullscreenExitIcon from "@mui/icons-material/FullscreenExit"
+import type { RankBarData } from "@(control)/house/data/target-rank-bars"
+import RankBar from "@app/components/RankBar/RankBar"
+import type { ForestProject } from "@lib/api/forest-projects"
+import { useAuth } from "@lib/hooks/use-auth"
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined"
 import Box from "@mui/material/Box"
-import ButtonBase from "@mui/material/ButtonBase"
 import Chip from "@mui/material/Chip"
-import Divider from "@mui/material/Divider"
-import ListItemIcon from "@mui/material/ListItemIcon"
-import Menu from "@mui/material/Menu"
-import MenuItem from "@mui/material/MenuItem"
+import IconButton from "@mui/material/IconButton"
+import Popover from "@mui/material/Popover"
 import Stack from "@mui/material/Stack"
-import Step from "@mui/material/Step"
-import type { StepIconProps } from "@mui/material/StepIcon"
-import StepLabel from "@mui/material/StepLabel"
-import Stepper from "@mui/material/Stepper"
 import Typography from "@mui/material/Typography"
+import Link from "next/link"
 import type { MouseEvent } from "react"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { type BranchColor } from "./components/BranchButton/BranchButton"
-import ForestTrunk from "./components/ForestTrunk/ForestTrunk"
+import ForestInsightMap from "./components/ForestInsightMap/ForestInsightMap"
+import ForestProjectMenu from "./components/ForestProjectMenu/ForestProjectMenu"
 import styles from "./page.module.css"
 
-type ForestId = keyof typeof forestBlueprint
-
-type OpenBranch = {
+type OpenProjectMenu = {
   anchorElement: HTMLElement
   insightLabel: string
-  leaves: ForestLeaf[]
+  grove: ForestGroveData
+  trunk: ForestTrunk
+  branch: ForestBranch
 }
 
 type SelectedProject = {
   insightLabel: string
-  project: Project
-  route: ForestProjectRoute
+  project: ForestProject
+  breadcrumb: ForestProjectBreadcrumb
 }
 
-const forestOrder: ForestId[] = ["planning", "customer", "td", "ops", "biz"]
-const insightNames = new Map(insights.map((insight) => [insight.id, insight.name]))
-const forestBlueprints = forestBlueprint as Record<ForestId, ForestTrunkBlueprint[]>
+type RankBarPopoverState = {
+  anchorElement: HTMLElement
+  rankBars: readonly RankBarData[]
+}
+
 const interviewStatuses = [
   { value: "pending", label: "待訪談" },
   { value: "ongoing", label: "訪談中" },
   { value: "completed", label: "已訪談" },
 ] as const satisfies readonly { value: ForestInterviewStatus; label: string }[]
-const maturityStatuses = [
+const digitalRankOptions = [
   { rank: "R1", label: "R1: Connected", color: "error" },
   { rank: "R2", label: "R2: Optimized", color: "warning" },
   { rank: "R3", label: "R3: Transparent", color: "info" },
   { rank: "R4", label: "R4: Proactive", color: "secondary" },
   { rank: "R5", label: "R5: Agile", color: "success" },
 ] as const satisfies readonly { rank: string; label: string; color: BranchColor }[]
+const forestviewInsights = [
+  { id: "planning", name: "Planning" },
+  { id: "customer", name: "Customer" },
+  { id: "td", name: "TD" },
+  { id: "ops", name: "Operations" },
+  { id: "biz", name: "Biz Support" },
+]
 
-type MaturityStatus = (typeof maturityStatuses)[number]["rank"]
-function getInsightLabel(id: ForestId) {
-  return insightNames.get(id) ?? id
-}
-
-function getMaturityStatus(maturityStatus: string | undefined) {
-  return maturityStatuses.find(({ rank }) => rank === maturityStatus)?.color
-}
-
-function RankStepIcon({ active, className, completed }: StepIconProps) {
-  return (
-    <Box
-      sx={(theme) => ({
-        display: "block",
-        width: 8,
-        height: 8,
-        borderRadius: "50%",
-        backgroundColor: active || completed ? theme.palette.primary.main : theme.palette.text.disabled,
-      })}
-      component="span"
-      className={className}
-    />
-  )
+type DigitalRank = (typeof digitalRankOptions)[number]["rank"]
+function getDigitalRankColor(digitalRank: string | undefined) {
+  return digitalRankOptions.find(({ rank }) => rank === digitalRank)?.color
 }
 
 export default function ForestPage() {
-  const [openBranch, setOpenBranch] = useState<OpenBranch | null>(null)
-  const [selectedRank, setSelectedRank] = useState<MaturityStatus | null>(null)
+  const { isAdmin } = useAuth()
+  const [selectedRank, setSelectedRank] = useState<DigitalRank | null>(null)
+  const [rankBarPopover, setRankBarPopover] = useState<RankBarPopoverState | null>(null)
+  const [openProjectMenu, setOpenProjectMenu] = useState<OpenProjectMenu | null>(null)
   const [selectedProject, setSelectedProject] = useState<SelectedProject | null>(null)
-  const [expandedInsight, setExpandedInsight] = useState<ForestId | null>(null)
+  const [expandedInsight, setExpandedInsight] = useState<string | null>(null)
   const [selectedInterviewStatus, setSelectedInterviewStatus] = useState<ForestInterviewStatus | null>(null)
 
-  const { data, isLoading } = useProjects()
-  const forestViews = useMemo(() => {
-    const views = new Map<ForestId, ForestViewData>()
-
-    for (const id of forestOrder) {
-      views.set(id, buildForestView(forestBlueprints[id], data ?? [], { includeUnranked: true }))
+  const { data: forestViews, isLoading } = useForestViews()
+  const displayedInsights: {
+    insight: Pick<ForestViewData["insight"], "node_id" | "name">
+    forestView?: ForestViewData
+  }[] = (forestViews ?? []).map((forestView) => ({ insight: forestView.insight, forestView }))
+  for (const [index, insight] of forestviewInsights.entries()) {
+    if (!displayedInsights.some((item) => item.insight.name === insight.name)) {
+      displayedInsights.splice(index, 0, { insight: { node_id: insight.id, name: insight.name } })
     }
-
-    return views
-  }, [data])
-  const openBranchMenu = (event: MouseEvent<HTMLElement>, insightLabel: string, leaves: ForestLeaf[]) => {
-    setOpenBranch({ anchorElement: event.currentTarget, insightLabel, leaves })
+  }
+  const openProjectsMenu = (
+    event: MouseEvent<HTMLElement>,
+    grove: ForestGroveData,
+    trunk: ForestTrunk,
+    branch: ForestBranch,
+    insightLabel: string,
+  ) => {
+    setOpenProjectMenu({ anchorElement: event.currentTarget, insightLabel, grove, trunk, branch })
   }
 
-  const closeBranchMenu = () => setOpenBranch(null)
+  const closeProjectsMenu = () => setOpenProjectMenu(null)
 
-  const selectProject = (leaf: ForestLeaf) => {
-    if (!openBranch) return
-
-    setOpenBranch(null)
-    setSelectedProject({ insightLabel: openBranch.insightLabel, project: leaf.project, route: leaf.route })
+  const openRankBarPopover = (event: MouseEvent<HTMLElement>, rankBars: readonly RankBarData[]) => {
+    setRankBarPopover({ anchorElement: event.currentTarget, rankBars })
   }
 
-  const ForestMap = (id: ForestId, isExpanded: boolean) => {
-    const label = getInsightLabel(id)
-    const forestView = forestViews.get(id)
+  const closeRankBarPopover = () => setRankBarPopover(null)
 
-    return (
-      <Box
-        key={id}
-        component="section"
-        className={`${styles.forest} ${styles[id]} ${isExpanded ? styles.expanded : ""}`}
-      >
-        <Box className={styles.forestHeader}>
-          <Typography variant="h6">{label} Insight</Typography>
-          <ButtonBase
-            className={styles.titleAction}
-            onClick={() => setExpandedInsight(isExpanded ? null : id)}
-          >
-            {isExpanded ? <FullscreenExitIcon /> : <FullscreenIcon />}
-            {isExpanded ? "收合" : "展開"}
-          </ButtonBase>
-        </Box>
-        <Divider />
-        <Box className={styles.trunks}>
-          {forestView?.trunks.map((trunk) => {
-            const isDimmed =
-              selectedInterviewStatus !== null &&
-              !trunk.branches.some((branch) => branch.interviewStatus === selectedInterviewStatus)
+  const selectProject = (project: ForestProject) => {
+    if (!openProjectMenu) return
 
-            return (
-              <ForestTrunk
-                key={trunk.id}
-                trunk={trunk}
-                isDimmed={isDimmed}
-                selectedRank={selectedRank}
-                getBranchColor={getMaturityStatus}
-                onOpenBranch={(event, leaves) => openBranchMenu(event, label, leaves)}
-                isPendingHighlighted={selectedInterviewStatus === "pending" && trunk.interviewStatus === "pending"}
-                selectedInterviewStatus={selectedInterviewStatus}
-              />
-            )
-          })}
-        </Box>
-      </Box>
-    )
+    setOpenProjectMenu(null)
+    setSelectedProject({
+      insightLabel: openProjectMenu.insightLabel,
+      project,
+      breadcrumb: getForestProjectBreadcrumb(
+        project,
+        openProjectMenu.grove,
+        openProjectMenu.trunk,
+        openProjectMenu.branch,
+      ),
+    })
   }
 
   return (
-    <Stack
-      height="100%"
-      gap={2}
-    >
-      <PageHeader>Forest View</PageHeader>
+    <>
+      <Stack
+        gap={1}
+        flexWrap="wrap"
+        direction="row"
+        alignItems="center"
+      >
+        <PageHeader>Forest View</PageHeader>
+        {isAdmin ? (
+          <IconButton
+            href="/forest/manage"
+            color="primary"
+            component={Link}
+          >
+            <SettingsOutlinedIcon />
+          </IconButton>
+        ) : null}
+      </Stack>
       <Stack
         gap={1}
         flexWrap="wrap"
@@ -198,7 +173,7 @@ export default function ForestPage() {
           flexWrap="wrap"
           direction="row"
         >
-          {maturityStatuses.map(({ rank, label, color }) => (
+          {digitalRankOptions.map(({ rank, label, color }) => (
             <Chip
               key={label}
               label={label}
@@ -209,82 +184,63 @@ export default function ForestPage() {
           ))}
         </Stack>
       </Stack>
-      {isLoading ? (
-        <Typography
-          color="text.secondary"
-          variant="body2"
-          className={styles.message}
-        >
-          正在載入專案資料…
-        </Typography>
-      ) : null}
       <Box className={`${styles.map} ${expandedInsight ? styles.mapExpanded : ""}`}>
-        {forestOrder
-          .filter((id) => expandedInsight === null || expandedInsight === id)
-          .map((id) => ForestMap(id, expandedInsight === id))}
+        {displayedInsights
+          .filter(({ insight }) => expandedInsight === null || expandedInsight === insight.node_id)
+          .map(({ insight, forestView }) => (
+            <ForestInsightMap
+              key={insight.node_id}
+              insight={insight}
+              isLoading={isLoading}
+              forestView={forestView}
+              isExpanded={expandedInsight === insight.node_id}
+              selectedRank={selectedRank}
+              selectedInterviewStatus={selectedInterviewStatus}
+              getBranchColor={getDigitalRankColor}
+              onToggleExpanded={setExpandedInsight}
+              onOpenProjectsMenu={openProjectsMenu}
+              onOpenRankBarPopover={openRankBarPopover}
+            />
+          ))}
       </Box>
-      <Menu
-        open={Boolean(openBranch)}
-        onClose={closeBranchMenu}
-        anchorEl={openBranch?.anchorElement ?? null}
-        slotProps={{ list: { dense: true }, paper: { sx: { maxWidth: 420 } } }}
+      <ForestProjectMenu
+        anchorEl={openProjectMenu?.anchorElement ?? null}
+        projects={openProjectMenu?.branch.projects ?? []}
+        onClose={closeProjectsMenu}
+        onSelect={selectProject}
+      />
+      <Popover
+        open={Boolean(rankBarPopover)}
+        anchorEl={rankBarPopover?.anchorElement ?? null}
+        slotProps={{ paper: { sx: { width: 320, maxWidth: "calc(100vw - 32px)", p: 2 } } }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        onClose={closeRankBarPopover}
       >
-        {openBranch?.leaves.flatMap((leaf, index, leaves) => [
-          <MenuItem
-            key={leaf.id}
-            onClick={() => selectProject(leaf)}
-          >
-            <ListItemIcon>
-              <EnergySavingsLeafIcon
-                color="success"
-                fontSize="small"
-              />
-            </ListItemIcon>
+        <Stack gap={1}>
+          {rankBarPopover?.rankBars.map(({ year, ranks }) => (
             <Stack
-              sx={{ width: "100%", minWidth: 0 }}
-              gap={0.5}
+              sx={{ "& > :last-child": { flex: 1 } }}
+              key={year}
+              gap={1}
+              direction="row"
+              alignItems="center"
             >
-              <Typography
-                sx={{ minWidth: 0 }}
-                noWrap
-                variant="body2"
-              >
-                {leaf.name}
-              </Typography>
-              {leaf.digitalLevel && leaf.targetDigitalRank ? (
-                <Stepper
-                  sx={{ width: "100%" }}
-                  activeStep={0}
-                >
-                  <Step>
-                    <StepLabel slots={{ stepIcon: RankStepIcon }}>{leaf.digitalLevel}</StepLabel>
-                  </Step>
-                  <Step>
-                    <StepLabel slots={{ stepIcon: RankStepIcon }}>{leaf.targetDigitalRank}</StepLabel>
-                  </Step>
-                </Stepper>
-              ) : null}
+              <Typography variant="body2">{year}</Typography>
+              <RankBar ranks={ranks} />
             </Stack>
-          </MenuItem>,
-          ...(index < leaves.length - 1
-            ? [
-                <Divider
-                  key={index}
-                  component="li"
-                />,
-              ]
-            : []),
-        ])}
-      </Menu>
+          ))}
+        </Stack>
+      </Popover>
       {selectedProject ? (
-        <HouseProjectFormDialog
-          key={selectedProject.project.ID}
-          route={selectedProject.route}
+        <ForestProjectFormDialog
+          key={selectedProject.project.project_id}
           project={selectedProject.project}
-          onClose={() => setSelectedProject(null)}
+          breadcrumb={selectedProject.breadcrumb}
           insightLabel={selectedProject.insightLabel}
+          onClose={() => setSelectedProject(null)}
         />
       ) : null}
-    </Stack>
+    </>
   )
 }

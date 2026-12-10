@@ -1,39 +1,87 @@
 "use client"
 
-import type { ForestTrunkBlueprint } from "@(control)/components/ForestView/forestViewData"
-import forestBlueprint from "@(control)/house/foreset-view.mock.json"
-import { insights } from "@(control)/house/house.mock"
+import { useForestViews } from "@(control)/components/ForestView/useForestViews"
+import type { ForestProject } from "@lib/api/forest-projects"
+import type { ForestViewData } from "@lib/types/forest-view"
 import SearchIcon from "@mui/icons-material/Search"
 import Box from "@mui/material/Box"
-import Checkbox from "@mui/material/Checkbox"
-import FormControlLabel from "@mui/material/FormControlLabel"
 import IconButton from "@mui/material/IconButton"
 import InputAdornment from "@mui/material/InputAdornment"
+import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
 import TextField from "@mui/material/TextField"
 import Typography from "@mui/material/Typography"
-import { RichTreeView } from "@mui/x-tree-view/RichTreeView"
 import { useState } from "react"
+import AccountInsightGroup, { type TreeItem } from "./AccountInsightGroup"
 import AccountsScopeDrawerButton from "./AccountsScopeDrawerButton"
 
-type TreeItem = { id: string; label: string; children?: TreeItem[]; projectId?: string; disabled?: boolean }
+function buildProjectItems(
+  projects: readonly ForestProject[],
+  searchQuery: string,
+  ancestorMatches: boolean,
+): TreeItem[] {
+  return projects
+    .filter((project) => ancestorMatches || project.name.toLowerCase().includes(searchQuery))
+    .map((project) => ({ id: `project:${project.project_id}`, label: project.name, projectId: project.project_id }))
+}
 
-const selectionPropagation = { parents: true, descendants: true }
-const isItemSelectionDisabled = (item: TreeItem) => Boolean(item.disabled)
-const blueprints = forestBlueprint as Record<string, ForestTrunkBlueprint[]>
-const mockGroups = insights.map((insight) => ({
-  insight,
-  trunks: (blueprints[insight.id] ?? []).map((trunk, trunkIndex) => ({
-    title: trunk.title,
-    branches: trunk.branches.map((branch, branchIndex) => ({
-      title: branch.title,
-      leaves: ["數位化", "智慧化"].map((suffix, projectIndex) => ({
-        id: `mock:${insight.id}:${trunkIndex}:${branchIndex}:${projectIndex}`,
-        name: `${branch.title}${suffix}專案`,
-      })),
-    })),
-  })),
-}))
+function buildInsightGroups(forestViews: readonly ForestViewData[], searchQuery: string) {
+  return forestViews.map(({ insight, groves }) => {
+    const projectIds = groves.flatMap((grove) =>
+      [
+        ...grove.projects,
+        ...grove.trunks.flatMap((trunk) => [...trunk.projects, ...trunk.branches.flatMap((branch) => branch.projects)]),
+      ].map((project) => project.project_id),
+    )
+    const items: TreeItem[] = groves.flatMap((grove) => {
+      const groveName = grove.node.name
+      const groveMatches = groveName.toLowerCase().includes(searchQuery)
+      const children = buildProjectItems(grove.projects, searchQuery, groveMatches)
+      children.push(
+        ...grove.trunks.flatMap((trunk) => {
+          const trunkMatches = groveMatches || Boolean(trunk.node.name?.toLowerCase().includes(searchQuery))
+          const trunkChildren = buildProjectItems(trunk.projects, searchQuery, trunkMatches)
+          trunkChildren.push(
+            ...trunk.branches.flatMap((branch) => {
+              const branchName = branch.node.name
+              const branchMatches = trunkMatches || branchName.toLowerCase().includes(searchQuery)
+              const branchProjects = buildProjectItems(branch.projects, searchQuery, branchMatches)
+              if (searchQuery && branchProjects.length === 0) return []
+              return [
+                {
+                  id: `branch:${branch.node.node_id}`,
+                  label: branchName,
+                  disabled: branchProjects.length === 0,
+                  children: branchProjects,
+                },
+              ]
+            }),
+          )
+          if (!trunk.node.name) return trunkChildren
+          if (searchQuery && trunkChildren.length === 0) return []
+          return [
+            {
+              id: `trunk:${trunk.node.node_id}`,
+              label: trunk.node.name,
+              disabled: trunkChildren.every((child) => child.disabled),
+              children: trunkChildren,
+            },
+          ]
+        }),
+      )
+      if (searchQuery && children.length === 0) return []
+      return [
+        {
+          id: `grove:${grove.node.node_id}`,
+          label: groveName,
+          disabled: children.every((child) => child.disabled),
+          children,
+        },
+      ]
+    })
+    return { insight, projectIds, items }
+  })
+}
 
 function AccountsInsightDrawerContent({
   name,
@@ -46,37 +94,8 @@ function AccountsInsightDrawerContent({
 }) {
   const [searchTerm, setSearchTerm] = useState("")
   const [searchQuery, setSearchQuery] = useState("")
-  const groups = mockGroups.map(({ insight, trunks }) => {
-    const projectIds = trunks.flatMap((trunk) =>
-      trunk.branches.flatMap((branch) => branch.leaves.map((leaf) => leaf.id)),
-    )
-    const items: TreeItem[] = trunks.flatMap((trunk, trunkIndex) => {
-      const trunkMatches = trunk.title.toLowerCase().includes(searchQuery)
-      const children: TreeItem[] = trunk.branches.flatMap((branch, branchIndex) => {
-        const branchMatches = trunkMatches || branch.title.toLowerCase().includes(searchQuery)
-        const leaves = branch.leaves.filter((leaf) => branchMatches || leaf.name.toLowerCase().includes(searchQuery))
-        if (searchQuery && leaves.length === 0) return []
-        return [
-          {
-            id: `branch:${trunkIndex}:${branchIndex}`,
-            label: branch.title,
-            disabled: leaves.length === 0,
-            children: leaves.map((leaf) => ({ id: `project:${leaf.id}`, label: leaf.name, projectId: leaf.id })),
-          },
-        ]
-      })
-      if (searchQuery && children.length === 0) return []
-      return [
-        {
-          id: `trunk:${trunkIndex}`,
-          label: trunk.title,
-          disabled: children.every((branch) => branch.disabled),
-          children,
-        },
-      ]
-    })
-    return { insight, projectIds, items }
-  })
+  const { data: forestViews, isLoading, error } = useForestViews()
+  const groups = buildInsightGroups(forestViews ?? [], searchQuery)
 
   const selectedCount = groups.reduce(
     (count, group) => count + group.projectIds.filter((id) => selectedIds.includes(id)).length,
@@ -95,16 +114,15 @@ function AccountsInsightDrawerContent({
         <Typography variant="h3">{name}</Typography>
       </Stack>
       <Stack
+        gap={0.5}
         flexWrap="wrap"
         alignItems="center"
         flexDirection="row"
         justifyContent="space-between"
-        gap={0.5}
       >
         <TextField
           size="small"
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
           slotProps={{
             input: {
               endAdornment: (
@@ -119,6 +137,7 @@ function AccountsInsightDrawerContent({
               ),
             },
           }}
+          onChange={(event) => setSearchTerm(event.target.value)}
         />
         <Typography
           color="text.secondary"
@@ -126,8 +145,8 @@ function AccountsInsightDrawerContent({
         >
           已選擇{" "}
           <Box
-            component="span"
             sx={{ color: "secondary.main", fontWeight: 700 }}
+            component="span"
           >
             {selectedCount}
           </Box>{" "}
@@ -141,109 +160,26 @@ function AccountsInsightDrawerContent({
           gap: 2,
         }}
       >
-        {groups.map(({ insight, projectIds, items }) => {
-          const visibleIds = items.flatMap((trunk) =>
-            (trunk.children ?? []).flatMap((branch) => (branch.children ?? []).map((leaf) => leaf.projectId!)),
-          )
-          const allSelected = projectIds.length > 0 && projectIds.every((id) => selectedIds.includes(id))
-          const someSelected = projectIds.some((id) => selectedIds.includes(id))
-          const groupSelectedCount = projectIds.filter((id) => selectedIds.includes(id)).length
-          return (
-            <Box
-              key={insight.id}
-              sx={{
-                border: 1,
-                borderColor: "divider",
-                borderRadius: 2,
-                bgcolor: "background.paper",
-                overflowX: "auto",
-              }}
-            >
-              <Stack
-                gap={1}
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                sx={{
-                  p: 1,
-                  bgcolor: "background.default",
-                  borderBottom: 1,
-                  borderColor: "divider",
-                }}
-              >
-                <FormControlLabel
-                  sx={{ m: 0 }}
-                  label={
-                    <Stack>
-                      <Typography variant="h6">{insight.name}</Typography>
-                      <Typography
-                        color="text.secondary"
-                        variant="body2"
-                      >
-                        {insight.chineseName}
-                      </Typography>
-                    </Stack>
-                  }
-                  control={
-                    <Checkbox
-                      checked={allSelected}
-                      disabled={projectIds.length === 0}
-                      indeterminate={someSelected && !allSelected}
-                      onChange={(event) => {
-                        const group = new Set(projectIds)
-                        onChange(
-                          event.target.checked
-                            ? [...selectedIds.filter((id) => !group.has(id)), ...projectIds]
-                            : selectedIds.filter((id) => !group.has(id)),
-                        )
-                      }}
-                    />
-                  }
-                />
-                <Typography
-                  sx={{ flexShrink: 0 }}
-                  color="text.secondary"
-                  variant="body2"
-                >
-                  {groupSelectedCount} / {projectIds.length}
-                </Typography>
-              </Stack>
-              {items.length ? (
-                <RichTreeView
-                  checkboxSelection
-                  multiSelect
-                  key={searchQuery}
-                  sx={{ p: 1, minWidth: "max-content" }}
-                  items={items}
-                  isItemSelectionDisabled={isItemSelectionDisabled}
-                  expansionTrigger="iconContainer"
-                  selectedItems={visibleIds.filter((id) => selectedIds.includes(id)).map((id) => `project:${id}`)}
-                  defaultExpandedItems={
-                    searchQuery
-                      ? items.flatMap((trunk) => [trunk.id, ...(trunk.children ?? []).map((branch) => branch.id)])
-                      : []
-                  }
-                  selectionPropagation={selectionPropagation}
-                  onSelectedItemsChange={(_, ids) => {
-                    const visible = new Set(visibleIds)
-                    const selected = ids
-                      .filter((id) => id.startsWith("project:"))
-                      .map((id) => id.slice("project:".length))
-                    onChange([...selectedIds.filter((id) => !visible.has(id)), ...selected])
-                  }}
-                />
-              ) : (
-                <Typography
-                  sx={{ p: 2 }}
-                  color="text.secondary"
-                  variant="body2"
-                >
-                  找不到符合條件的專案。
-                </Typography>
-              )}
-            </Box>
-          )
-        })}
+        {isLoading && !error && !forestViews
+          ? Array.from({ length: 4 }, (_, index) => (
+              <Skeleton
+                key={index}
+                height={180}
+                variant="rounded"
+              />
+            ))
+          : null}
+        {groups.map(({ insight, projectIds, items }) => (
+          <AccountInsightGroup
+            key={insight.node_id}
+            items={items}
+            insight={insight}
+            projectIds={projectIds}
+            searchQuery={searchQuery}
+            selectedIds={selectedIds}
+            onChange={onChange}
+          />
+        ))}
       </Box>
     </>
   )

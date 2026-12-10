@@ -1,4 +1,4 @@
-import type { TransformationSignal } from "@(control)/(overview)/overview.mock"
+import type { TransformationSignal } from "@(control)/(overview)/data/overview.mock"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import Stack from "@mui/material/Stack"

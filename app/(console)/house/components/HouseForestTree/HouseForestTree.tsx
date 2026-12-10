@@ -1,48 +1,47 @@
-import type { ForestTrunk } from "@(control)/components/ForestView/forestViewData"
+import type { ForestBranch, ForestGrove, ForestProjectBreadcrumb, ForestTrunk } from "@lib/types/forest-view"
+import ForestProjectFormDialog from "@(control)/components/ForestProjectFormDialog/ForestProjectFormDialog"
+import { getForestProjectBreadcrumb } from "@(control)/components/ForestView/forestViewUtils"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
-import type { Project } from "@lib/api/projects"
+import type { ForestProject } from "@lib/api/forest-projects"
 import EnergySavingsLeafIcon from "@mui/icons-material/EnergySavingsLeaf"
-import ParkIcon from "@mui/icons-material/Park"
+import ForestIcon from "@mui/icons-material/Forest"
+import NatureIcon from "@mui/icons-material/Nature"
 import Polyline from "@mui/icons-material/Polyline"
 import Box from "@mui/material/Box"
+import Typography from "@mui/material/Typography"
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView"
 import { TreeItem } from "@mui/x-tree-view/TreeItem"
 import type { ElementType } from "react"
 import { useState } from "react"
-import HouseProjectFormDialog, { type ProjectRoute } from "../HouseProjectFormDialog/HouseProjectFormDialog"
-
-export {
-  buildForestView,
-  type ForestBranch,
-  type ForestLeaf,
-  type ForestTrunk,
-  type ForestTrunkBlueprint,
-  type ForestViewData,
-} from "@(control)/components/ForestView/forestViewData"
 
 type HouseForestTreeProps = {
   id: string
   label: string
-  trunks: readonly ForestTrunk[]
+  groves: readonly ForestGrove[]
 }
 
 type SelectedProject = {
-  project: Project
-  route: ProjectRoute
+  project: ForestProject
+  breadcrumb: ForestProjectBreadcrumb
+}
+
+function getProjectLabels(project: ForestProject) {
+  const rank = project.current_digital_rank
+  return [...(rank ? [rank] : []), ...(project.digital_stage ? [project.digital_stage] : [])]
 }
 
 function HouseForestTreeLabel({
-  icon: Icon,
-  count,
   title,
+  count,
   labels = [],
+  icon: Icon,
   onTitleClick,
 }: {
-  icon: ElementType
-  count?: number
   title: string
+  count?: number
   labels?: readonly string[]
+  icon: ElementType
   onTitleClick?: () => void
 }) {
   return (
@@ -99,71 +98,105 @@ function HouseForestTreeLabel({
   )
 }
 
-export default function HouseForestTree({ id, label, trunks }: HouseForestTreeProps) {
+export default function HouseForestTree({ id, label, groves }: HouseForestTreeProps) {
   const [selectedProject, setSelectedProject] = useState<SelectedProject | null>(null)
+
+  const renderProject = (grove: ForestGrove, project: ForestProject, trunk?: ForestTrunk, branch?: ForestBranch) => (
+    <TreeItem
+      key={`project-${project.project_id}`}
+      label={
+        <HouseForestTreeLabel
+          title={project.name}
+          labels={getProjectLabels(project)}
+          icon={EnergySavingsLeafIcon}
+          onTitleClick={() =>
+            setSelectedProject({ project, breadcrumb: getForestProjectBreadcrumb(project, grove, trunk, branch) })
+          }
+        />
+      }
+      itemId={`${id}-project-${project.project_id}`}
+    />
+  )
+
+  const renderBranch = (grove: ForestGrove, trunk: ForestTrunk, branch: ForestBranch) => (
+    <TreeItem
+      key={`branch-${branch.node.node_id}`}
+      label={
+        <HouseForestTreeLabel
+          title={branch.node.name}
+          count={branch.projects.length}
+          icon={Polyline}
+        />
+      }
+      itemId={`${id}-branch-${branch.node.node_id}`}
+      disabled={branch.projects.length === 0}
+    >
+      {branch.projects.map((project) => renderProject(grove, project, trunk, branch))}
+    </TreeItem>
+  )
+
+  const renderTrunk = (grove: ForestGrove, trunk: ForestTrunk) => {
+    const children = [
+      ...trunk.projects.map((project) => renderProject(grove, project, trunk)),
+      ...trunk.branches.map((branch) => renderBranch(grove, trunk, branch)),
+    ]
+    if (!trunk.node.name) return children
+
+    const projectCount =
+      trunk.projects.length + trunk.branches.reduce((count, branch) => count + branch.projects.length, 0)
+    return [
+      <TreeItem
+        key={`trunk-${trunk.node.node_id}`}
+        label={
+          <HouseForestTreeLabel
+            title={trunk.node.name}
+            count={projectCount}
+            icon={NatureIcon}
+          />
+        }
+        itemId={`${id}-trunk-${trunk.node.node_id}`}
+      >
+        {children}
+      </TreeItem>,
+    ]
+  }
 
   return (
     <>
-      <SimpleTreeView
-        sx={{
-          margin: "0 -8px",
-          "& .MuiTreeItem-label": { flex: 1, minWidth: 0, py: 0.5 },
-        }}
-      >
-        {trunks.map((trunk) => (
-          <TreeItem
-            key={trunk.id}
-            label={
-              <HouseForestTreeLabel
-                icon={ParkIcon}
-                count={trunk.leafCount}
-                title={trunk.title}
-              />
-            }
-            itemId={`${id}-${trunk.id}`}
-          >
-            {trunk.branches.map((branch) => (
-              <TreeItem
-                disabled={branch.leaves.length === 0}
-                key={branch.title}
-                label={
-                  <HouseForestTreeLabel
-                    icon={Polyline}
-                    count={branch.leaves.length}
-                    title={branch.title}
-                  />
-                }
-                itemId={`${id}-${trunk.id}-${branch.title}`}
-              >
-                {branch.leaves.map((leaf) => (
-                  <TreeItem
-                    key={leaf.id}
-                    label={
-                      <HouseForestTreeLabel
-                        icon={EnergySavingsLeafIcon}
-                        title={leaf.name}
-                        labels={[
-                          ...(leaf.digitalLevel ? [leaf.digitalLevel] : []),
-                          ...(leaf.status ? [leaf.status] : []),
-                        ]}
-                        onTitleClick={() => setSelectedProject({ project: leaf.project, route: leaf.route })}
-                      />
-                    }
-                    itemId={`${id}-${trunk.id}-${branch.title}-${leaf.id}`}
-                  />
-                ))}
-              </TreeItem>
-            ))}
-          </TreeItem>
-        ))}
-      </SimpleTreeView>
+      {groves.length ? (
+        <SimpleTreeView
+          sx={{
+            margin: "0 -8px",
+            "& .MuiTreeItem-label": { flex: 1, minWidth: 0, py: 0.5 },
+          }}
+        >
+          {groves.map((grove) => (
+            <TreeItem
+              key={`grove-${grove.node.node_id}`}
+              label={
+                <HouseForestTreeLabel
+                  title={grove.node.name}
+                  count={grove.projectCount}
+                  icon={ForestIcon}
+                />
+              }
+              itemId={`${id}-grove-${grove.node.node_id}`}
+            >
+              {grove.projects.map((project) => renderProject(grove, project))}
+              {grove.trunks.flatMap((trunk) => renderTrunk(grove, trunk))}
+            </TreeItem>
+          ))}
+        </SimpleTreeView>
+      ) : (
+        <Typography color="text.secondary">目前沒有 Forest View 資料。</Typography>
+      )}
       {selectedProject ? (
-        <HouseProjectFormDialog
-          key={selectedProject.project.ID}
-          route={selectedProject.route}
+        <ForestProjectFormDialog
+          key={selectedProject.project.project_id}
           project={selectedProject.project}
-          onClose={() => setSelectedProject(null)}
+          breadcrumb={selectedProject.breadcrumb}
           insightLabel={label}
+          onClose={() => setSelectedProject(null)}
         />
       ) : null}
     </>

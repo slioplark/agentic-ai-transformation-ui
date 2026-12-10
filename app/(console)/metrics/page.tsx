@@ -1,7 +1,6 @@
 import PageHeader from "@(control)/components/PageHeader"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import Box from "@mui/material/Box"
-import Paper from "@mui/material/Paper"
 import Stack from "@mui/material/Stack"
 import Table from "@mui/material/Table"
 import TableBody from "@mui/material/TableBody"
@@ -11,17 +10,12 @@ import TableHead from "@mui/material/TableHead"
 import TableRow from "@mui/material/TableRow"
 import Typography from "@mui/material/Typography"
 import { domainMetrics, metricPrinciples, sourceRows } from "./metrics.data"
+import PaperCard from "@app/components/PaperCard/PaperCard"
 
 function PrincipleCard({ description, note, number, statusDetails, title }: (typeof metricPrinciples)[number]) {
   return (
-    <Paper
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 0.5,
-        p: 2,
-      }}
-      variant="outlined"
+    <PaperCard
+      sx={{ gap: 0.5 }}
       component="article"
     >
       <Typography variant="h6">
@@ -56,13 +50,13 @@ function PrincipleCard({ description, note, number, statusDetails, title }: (typ
           {note}
         </Typography>
       ) : null}
-    </Paper>
+    </PaperCard>
   )
 }
 
 export default function MetricsPage() {
   return (
-    <Stack gap={2}>
+    <>
       <PageHeader>指標與管理規則</PageHeader>
       <Box
         sx={{
@@ -79,64 +73,53 @@ export default function MetricsPage() {
           />
         ))}
       </Box>
-      <Paper
-        sx={{ p: 2.5 }}
-        variant="outlined"
-        component="section"
-      >
-        <Stack gap={1.5}>
-          <Typography variant="h5">各區塊第二層指標</Typography>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>區塊</TableCell>
-                  <TableCell>建議指標</TableCell>
-                  <TableCell>衡量原則</TableCell>
+      <PaperCard>
+        <Typography variant="h5">各區塊第二層指標</Typography>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>區塊</TableCell>
+                <TableCell>建議指標</TableCell>
+                <TableCell>衡量原則</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {domainMetrics.map(([area, metric, principle]) => (
+                <TableRow key={area}>
+                  <TableCell>{area}</TableCell>
+                  <TableCell>{metric}</TableCell>
+                  <TableCell>{principle}</TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {domainMetrics.map(([area, metric, principle]) => (
-                  <TableRow key={area}>
-                    <TableCell>{area}</TableCell>
-                    <TableCell>{metric}</TableCell>
-                    <TableCell>{principle}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Stack>
-      </Paper>
-      <Paper
-        sx={{ p: 2.5 }}
-        variant="outlined"
-        component="section"
-      >
-        <Stack gap={1.5}>
-          <Typography variant="h5">正式資料來源</Typography>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>資料</TableCell>
-                  <TableCell>來源</TableCell>
-                  <TableCell>更新頻率</TableCell>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </PaperCard>
+
+      <PaperCard>
+        <Typography variant="h5">正式資料來源</Typography>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>資料</TableCell>
+                <TableCell>來源</TableCell>
+                <TableCell>更新頻率</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {sourceRows.map(([data, source, frequency]) => (
+                <TableRow key={data}>
+                  <TableCell>{data}</TableCell>
+                  <TableCell>{source}</TableCell>
+                  <TableCell>{frequency}</TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {sourceRows.map(([data, source, frequency]) => (
-                  <TableRow key={data}>
-                    <TableCell>{data}</TableCell>
-                    <TableCell>{source}</TableCell>
-                    <TableCell>{frequency}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Stack>
-      </Paper>
-    </Stack>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </PaperCard>
+    </>
   )
 }

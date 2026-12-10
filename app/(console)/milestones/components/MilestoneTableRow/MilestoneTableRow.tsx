@@ -6,7 +6,7 @@ import {
   projectStatus,
   snapshot,
   type ProjectData,
-} from "@(control)/data/projects.mock"
+} from "@(control)/data/projects/projects.mock"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
 import Box from "@mui/material/Box"

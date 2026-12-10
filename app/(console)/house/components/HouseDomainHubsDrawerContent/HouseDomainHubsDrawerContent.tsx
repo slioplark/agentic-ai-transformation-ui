@@ -1,6 +1,6 @@
 import { assets, coverage } from "@(control)/house/components/HouseDomainHubs/house-domain-hubs-data"
 import HouseOverviewDrawerContent from "@(control)/house/components/HouseOverviewDrawerContent/HouseOverviewDrawerContent"
-import type { DomainHub, DomainHubAsset, Insight } from "@(control)/house/house.mock"
+import type { DomainHub, DomainHubAsset, Insight } from "@(control)/house/data/house.mock"
 import type { DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"

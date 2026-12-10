@@ -1,6 +1,6 @@
-import { projects } from "@(control)/data/projects.mock"
+import { projects } from "@(control)/data/projects/projects.mock"
 import HouseOverviewDrawerContent from "@(control)/house/components/HouseOverviewDrawerContent/HouseOverviewDrawerContent"
-import type { DomainHub, Insight } from "@(control)/house/house.mock"
+import type { DomainHub, Insight } from "@(control)/house/data/house.mock"
 import MilestoneTableRow from "@(control)/milestones/components/MilestoneTableRow/MilestoneTableRow"
 import type { DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"

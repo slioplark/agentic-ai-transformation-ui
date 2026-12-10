@@ -1,6 +1,7 @@
 "use client"
 
-import { getSessionExpiresAt, getSessionUser, sessionCacheKey } from "@lib/session-storage"
+import { useAuth } from "@lib/hooks/use-auth"
+import { getSessionExpiresAt } from "@lib/session-storage"
 import MenuIcon from "@mui/icons-material/Menu"
 import AppBar from "@mui/material/AppBar"
 import Box from "@mui/material/Box"
@@ -10,7 +11,6 @@ import Toolbar from "@mui/material/Toolbar"
 import Typography from "@mui/material/Typography"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
-import useSWR from "swr"
 import AccountMenu from "./AccountMenu"
 import styles from "./AppShell.module.css"
 import Brand from "./Brand"
@@ -20,36 +20,41 @@ import SidebarNavigation from "./SidebarNavigation"
 export default function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [desktopCollapsed, setDesktopCollapsed] = useState(false)
-  const { data: accountUser, isValidating, mutate: refreshAccountUser } = useSWR(sessionCacheKey, getSessionUser, {
-    revalidateOnFocus: false,
-  })
+  const { user, isAdmin, isValidating, refresh } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
-  const accountUserId = accountUser?.user_id ?? ""
+
+  const userId = user?.user_id ?? ""
+  const adminRoute =
+    pathname === "/accounts" ||
+    pathname.startsWith("/accounts/") ||
+    pathname === "/forest/manage" ||
+    pathname.startsWith("/forest/manage/")
 
   useEffect(() => {
-    if (accountUser === null && !isValidating) router.replace("/login")
-  }, [accountUser, isValidating, router])
+    if (user === null && !isValidating) router.replace("/login")
+    else if (user && adminRoute && !isAdmin) router.replace("/")
+  }, [user, adminRoute, isAdmin, isValidating, router])
 
   useEffect(() => {
-    if (!accountUserId) return
+    if (!userId) return
 
     const expiresAt = getSessionExpiresAt()
     if (!expiresAt) return
 
     const remainingMs = expiresAt - Date.now()
     if (remainingMs <= 0) {
-      void refreshAccountUser()
+      void refresh()
       return
     }
 
     const timeoutId = window.setTimeout(() => {
-      void refreshAccountUser()
+      void refresh()
     }, remainingMs)
     return () => window.clearTimeout(timeoutId)
-  }, [accountUserId, refreshAccountUser])
+  }, [userId, refresh])
 
-  if (!accountUser) return null
+  if (!user || (adminRoute && !isAdmin)) return null
 
   const closeMobileDrawer = () => setMobileOpen(false)
 
@@ -118,7 +123,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         className={styles.mainContent}
         component="main"
       >
-        <AccountMenu user={accountUser} />
+        <AccountMenu user={user} />
         {children}
       </Box>
     </Box>

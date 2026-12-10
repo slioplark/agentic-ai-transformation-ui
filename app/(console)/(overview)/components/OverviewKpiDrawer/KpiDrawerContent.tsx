@@ -1,6 +1,6 @@
 import InfoNote from "@app/components/InfoNote/InfoNote"
 import PaperCard from "@app/components/PaperCard/PaperCard"
-import RankDistributionBar, { rankColorForLabel } from "@app/components/RankDistributionBar/RankDistributionBar"
+import RankBar, { rankColorForLabel } from "@app/components/RankBar/RankBar"
 import CloseIcon from "@mui/icons-material/Close"
 import Box from "@mui/material/Box"
 import IconButton from "@mui/material/IconButton"
@@ -92,7 +92,7 @@ function MaturityDrawerContent({ onClose }: { onClose: () => void }) {
               key={row.period}
             >
               <Typography variant="body2">{row.period}</Typography>
-              <RankDistributionBar ranks={maturityRanks(row)} />
+              <RankBar ranks={maturityRanks(row)} />
               <Typography
                 align="right"
                 variant="body2"

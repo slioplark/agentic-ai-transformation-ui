@@ -1,4 +1,4 @@
-import { overviewSnapshot } from "@(control)/(overview)/overview.mock"
+import { overviewSnapshot } from "@(control)/(overview)/data/overview.mock"
 import data from "./projects.mock.json"
 
 export type Milestone = {

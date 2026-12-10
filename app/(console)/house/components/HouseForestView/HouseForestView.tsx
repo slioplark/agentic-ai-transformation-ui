@@ -1,41 +1,18 @@
-import foresetView from "@(control)/house/foreset-view.mock.json"
-import type { Insight } from "@(control)/house/house.mock"
+import { useForestViews } from "@(control)/components/ForestView/useForestViews"
+import type { Insight } from "@(control)/house/data/house.mock"
 import PaperCard from "@app/components/PaperCard/PaperCard"
-import RankDistributionBar from "@app/components/RankDistributionBar/RankDistributionBar"
-import { useProjects } from "@lib/hooks/use-projects"
+import RankBar from "@app/components/RankBar/RankBar"
 import { Stack } from "@mui/material"
 import Skeleton from "@mui/material/Skeleton"
 import Typography from "@mui/material/Typography"
-import { useMemo } from "react"
-import HouseForestTree, { buildForestView, type ForestTrunkBlueprint } from "../HouseForestTree/HouseForestTree"
-
-const forestBlueprint = foresetView as Record<string, ForestTrunkBlueprint[]>
-const forestTargetRankCounts = {
-  2027: [
-    { rank: "R1", count: 4 },
-    { rank: "R2", count: 8 },
-    { rank: "R3", count: 12 },
-    { rank: "R4", count: 16 },
-    { rank: "R5", count: 10 },
-  ],
-  2028: [
-    { rank: "R1", count: 2 },
-    { rank: "R2", count: 6 },
-    { rank: "R3", count: 14 },
-    { rank: "R4", count: 18 },
-    { rank: "R5", count: 14 },
-  ],
-}
-const forestTargetRankDistributions = Object.entries(forestTargetRankCounts).map(([year, rankCounts]) => ({
-  year,
-  ranks: Object.fromEntries(rankCounts.map(({ rank, count }) => [rank, count])),
-}))
+import { targetRankBars } from "@(control)/house/data/target-rank-bars"
+import HouseForestTree from "../HouseForestTree/HouseForestTree"
 
 export default function HouseForestView({ insight }: { insight: Insight }) {
-  const { data, error, isLoading } = useProjects()
-  const forestView = useMemo(() => buildForestView(forestBlueprint[insight.id] ?? [], data ?? []), [data, insight.id])
-  const forestRanks = data ? forestView.ranks : undefined
-  const forestRankCounts = Object.fromEntries(forestRanks?.map((rank, index) => [`R${index + 1}`, rank]) ?? [])
+  const { data: forestViews, error, isLoading } = useForestViews()
+  const forestView = forestViews?.find((view) => view.insight.name === insight.name)
+  const ranks = Object.fromEntries(forestView?.currentRankCounts?.map((count, index) => [`R${index + 1}`, count]) ?? [])
+  const rankBars = [{ year: "2026", ranks: ranks }, ...targetRankBars]
 
   return (
     <PaperCard>
@@ -47,9 +24,9 @@ export default function HouseForestView({ insight }: { insight: Insight }) {
             <Skeleton />
             <Skeleton />
           </>
-        ) : !error && forestRanks ? (
+        ) : !error && forestView?.currentRankCounts ? (
           <>
-            {[{ year: "2026", ranks: forestRankCounts }, ...forestTargetRankDistributions].map(({ year, ranks }) => (
+            {rankBars.map(({ year, ranks }) => (
               <Stack
                 sx={{ "& > :last-child": { flex: 1 } }}
                 key={year}
@@ -63,7 +40,7 @@ export default function HouseForestView({ insight }: { insight: Insight }) {
                 >
                   {year}
                 </Typography>
-                <RankDistributionBar ranks={ranks} />
+                <RankBar ranks={ranks} />
               </Stack>
             ))}
           </>
@@ -71,7 +48,7 @@ export default function HouseForestView({ insight }: { insight: Insight }) {
         <HouseForestTree
           id={insight.id}
           label={`${insight.name} ${insight.chineseName}`}
-          trunks={forestView.trunks}
+          groves={forestView?.groves ?? []}
         />
       </Stack>
     </PaperCard>

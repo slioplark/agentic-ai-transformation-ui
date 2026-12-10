@@ -1,5 +1,5 @@
-import projectsData from "@(control)/data/projects.mock.json"
-import { domainHubs, insights } from "@(control)/house/house.mock"
+import projectsData from "@(control)/data/projects/projects.mock.json"
+import { domainHubs, insights } from "@(control)/house/data/house.mock"
 import type { FormRowConfig } from "@app/components/FormFields/FormFields"
 import dayjs from "dayjs"
 

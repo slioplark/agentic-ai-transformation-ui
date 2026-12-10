@@ -1,5 +1,5 @@
-import { projects, projectStatus } from "@(control)/data/projects.mock"
-import { taskLevelDescriptions, type Insight } from "@(control)/house/house.mock"
+import { projects, projectStatus } from "@(control)/data/projects/projects.mock"
+import { taskLevelDescriptions, type Insight } from "@(control)/house/data/house.mock"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"

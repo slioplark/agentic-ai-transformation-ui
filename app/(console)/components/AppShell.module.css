@@ -146,8 +146,11 @@
 
 .mainContent {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
   min-width: 0;
-  flex-grow: 1;
   padding: 24px;
 }
 

@@ -10,12 +10,11 @@ const StyledPaper = styled(Paper)<{ component?: PaperProps["component"] }>(({}) 
   padding: 16,
 }))
 
-export default function PaperCard({ component = "section", variant = "outlined", ...props }: PaperProps) {
+export default function PaperCard({ variant = "outlined", ...props }: PaperProps) {
   return (
     <StyledPaper
       {...props}
       variant={variant}
-      component={component}
     />
   )
 }

@@ -7,7 +7,7 @@ import {
   projects,
   snapshot,
   type ProjectData,
-} from "@(control)/data/projects.mock"
+} from "@(control)/data/projects/projects.mock"
 import HouseDrawerCard from "@(control)/house/components/HouseDrawerCard/HouseDrawerCard"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"

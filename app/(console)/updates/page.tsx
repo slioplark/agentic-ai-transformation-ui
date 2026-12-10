@@ -11,8 +11,7 @@ import FormControlLabel from "@mui/material/FormControlLabel"
 import IconButton from "@mui/material/IconButton"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
-import { useState } from "react"
-import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
+import { Controller, useFieldArray, useForm } from "react-hook-form"
 import {
   contentConfigs,
   defaultValues,
@@ -30,27 +29,21 @@ import {
 export default function UpdatesPage() {
   const { control, getValues, setError, trigger } = useForm<InsightFormValues>({ defaultValues })
   const { fields: tasks, append, remove } = useFieldArray({ control, name: "tasks" })
-  const values = useWatch({ control })
-  const [checkedValues, setCheckedValues] = useState<string | null>(null)
-
   async function handleCheck() {
     const current = getValues()
-    const snapshot = JSON.stringify(current)
-    let valid = await trigger()
+    await trigger()
     let previousIncomplete = false
     for (let index = 0; index < current.milestones.length; index++) {
       const gate = current.milestones[index]
       if (gate.done && previousIncomplete) {
         setError(`milestones.${index}.accepted`, { message: "請依序完成 D-gate 驗收" })
-        valid = false
       }
       if (!gate.done) previousIncomplete = true
     }
-    setCheckedValues(valid && snapshot === JSON.stringify(getValues()) ? snapshot : null)
   }
 
   return (
-    <Stack gap={2}>
+    <>
       <PageHeader>負責人填報</PageHeader>
       <Typography
         color="text.secondary"
@@ -271,6 +264,6 @@ export default function UpdatesPage() {
           </Button>
         </Stack>
       </Box>
-    </Stack>
+    </>
   )
 }

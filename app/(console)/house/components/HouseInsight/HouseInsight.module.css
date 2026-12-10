@@ -3,19 +3,24 @@
   align-items: stretch;
   justify-items: stretch;
   grid-template-columns: 150px repeat(5, minmax(122px, 1fr));
-  grid-template-rows: repeat(5, auto) repeat(var(--task-rows), auto);
+  grid-template-rows: repeat(5, auto) repeat(3, auto);
   gap: 4px;
 }
 
-.label {
+.infoPanel {
   grid-row: 1 / -1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  justify-content: space-between;
   padding: 8px;
   border-radius: 8px;
   background: #e3edf6;
+}
+
+.infoText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .card:global(.MuiButtonBase-root) {
@@ -26,21 +31,14 @@
   justify-content: stretch;
 }
 
-.rankBar {
-  display: flex;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: #eef3f6;
-}
-
-.rankBar > * + * {
-  border-left: 1px solid #fff;
+.rankBars {
+  display: grid;
+  gap: 4px;
 }
 
 .tasks {
   display: grid;
-  grid-row: span var(--task-rows);
+  grid-row: span 3;
   grid-template-rows: subgrid;
   align-items: start;
 }

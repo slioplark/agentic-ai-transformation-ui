@@ -12,7 +12,7 @@ import {
   redeployTo,
   snapshot,
   type ProjectData,
-} from "@(control)/data/projects.mock"
+} from "@(control)/data/projects/projects.mock"
 import DrawerHeaderActions, { type DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
@@ -271,51 +271,51 @@ export default function ProjectDrawerContent({
               >
                 權重總和 100% · 來源：示範資料；尚未串接 DTO tracking sheet
               </Typography>
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>關卡 / 驗收條件</TableCell>
-                      <TableCell align="center">權重</TableCell>
-                      <TableCell>原訂</TableCell>
-                      <TableCell>預測 / 實際</TableCell>
-                      <TableCell>證據</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {project.milestones.map((gate, index) => {
-                      const delay = daysBetween(gate.baseline, gate.forecast)
-                      return (
-                        <TableRow key={gate.name}>
-                          <TableCell>
-                            <Typography variant="body2">{gate.name}</Typography>
-                            <Typography
-                              color="text.secondary"
-                              variant="caption"
-                            >
-                              {criteria[index]}
-                            </Typography>
-                          </TableCell>
-                          <TableCell align="center">{gate.weight}%</TableCell>
-                          <TableCell>{formatDate(gate.baseline)}</TableCell>
-                          <TableCell>
-                            <Typography variant="body2">
-                              {formatDate(gate.done && gate.accepted ? gate.accepted : gate.forecast)}{" "}
-                              {gate.done ? "實際" : "預測"}
-                            </Typography>
-                            <StatusChip
-                              label={gate.done ? "已驗收" : delay > 0 ? `預測延後 ${delay} 天` : "未完成"}
-                              color={gate.done ? "success" : delay > 0 ? "error" : undefined}
-                            />
-                          </TableCell>
-                          <TableCell>{gate.evidence}</TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-              </TableContainer>
             </Stack>
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>關卡 / 驗收條件</TableCell>
+                    <TableCell align="center">權重</TableCell>
+                    <TableCell>原訂</TableCell>
+                    <TableCell>預測 / 實際</TableCell>
+                    <TableCell>證據</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {project.milestones.map((gate, index) => {
+                    const delay = daysBetween(gate.baseline, gate.forecast)
+                    return (
+                      <TableRow key={gate.name}>
+                        <TableCell>
+                          <Typography variant="body2">{gate.name}</Typography>
+                          <Typography
+                            color="text.secondary"
+                            variant="caption"
+                          >
+                            {criteria[index]}
+                          </Typography>
+                        </TableCell>
+                        <TableCell align="center">{gate.weight}%</TableCell>
+                        <TableCell>{formatDate(gate.baseline)}</TableCell>
+                        <TableCell>
+                          <Typography variant="body2">
+                            {formatDate(gate.done && gate.accepted ? gate.accepted : gate.forecast)}{" "}
+                            {gate.done ? "實際" : "預測"}
+                          </Typography>
+                          <StatusChip
+                            label={gate.done ? "已驗收" : delay > 0 ? `預測延後 ${delay} 天` : "未完成"}
+                            color={gate.done ? "success" : delay > 0 ? "error" : undefined}
+                          />
+                        </TableCell>
+                        <TableCell>{gate.evidence}</TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </PaperCard>
           <PaperCard>
             <Stack gap={0.5}>

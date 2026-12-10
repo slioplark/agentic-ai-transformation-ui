@@ -1,4 +1,4 @@
-import type { ReportingStatusMetric } from "@(control)/(overview)/overview.mock"
+import type { ReportingStatusMetric } from "@(control)/(overview)/data/overview.mock"
 import Paper from "@mui/material/Paper"
 import Typography from "@mui/material/Typography"
 import styles from "./OverviewReporting.module.css"

@@ -60,10 +60,12 @@ async function request<T>(path: string, method: string, body?: unknown, options:
 
 export const api = {
   get: <T>(path: string, options?: RequestOptions) => request<T>(path, "GET", undefined, options),
-  post: <T, TBody = unknown>(path: string, body: TBody, options?: RequestOptions) =>
-    request<T>(path, "POST", body, options),
   put: <T, TBody = unknown>(path: string, body: TBody, options?: RequestOptions) =>
     request<T>(path, "PUT", body, options),
+  post: <T, TBody = unknown>(path: string, body: TBody, options?: RequestOptions) =>
+    request<T>(path, "POST", body, options),
+  patch: <T, TBody = unknown>(path: string, body: TBody, options?: RequestOptions) =>
+    request<T>(path, "PATCH", body, options),
   delete: <T>(path: string, options?: RequestOptions) => request<T>(path, "DELETE", undefined, options),
 }
 

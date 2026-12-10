@@ -1,7 +1,7 @@
 "use client"
 
 import PageHeader from "@(control)/components/PageHeader"
-import { projects } from "@(control)/data/projects.mock"
+import { projects } from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
 import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
@@ -10,7 +10,6 @@ import TextButton from "@app/components/TextButton/TextButton"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
 import Box from "@mui/material/Box"
 import Divider from "@mui/material/Divider"
-import Paper from "@mui/material/Paper"
 import Stack from "@mui/material/Stack"
 import Table from "@mui/material/Table"
 import TableBody from "@mui/material/TableBody"
@@ -21,6 +20,7 @@ import TableHead from "@mui/material/TableHead"
 import TableRow from "@mui/material/TableRow"
 import Typography from "@mui/material/Typography"
 import styles from "./page.module.css"
+import PaperCard from "@app/components/PaperCard/PaperCard"
 
 const tools = ["Vibe coding", "Codex", "UGPT", "Skills", "Tableau", "AgilePoint"] as const
 
@@ -221,423 +221,390 @@ export default function LearnPage() {
   return (
     <>
       <PageHeader>公民開發與治理</PageHeader>
-      <Stack
-        gap={2.25}
-        className={styles.page}
-      >
-        <Paper
-          variant="outlined"
-          component="section"
-          className={styles.panel}
+
+      <PaperCard>
+        <Stack
+          gap={0.5}
+          direction="row"
+          flexWrap="wrap"
+          alignItems="center"
+          justifyContent="space-between"
         >
-          <Stack gap={2}>
-            <Stack
-              gap={0.5}
-              direction="row"
-              flexWrap="wrap"
-              alignItems="center"
-              justifyContent="space-between"
+          <Box>
+            <Typography variant="h4">自助與公民開發漏斗</Typography>
+            <Typography
+              color="text.secondary"
+              variant="caption"
             >
-              <Box>
-                <Typography variant="h4">自助與公民開發漏斗</Typography>
+              累計 · 細線為 4 週前
+            </Typography>
+          </Box>
+          <TextButton onClick={() => open(citizenProject.id)}>詳情 →</TextButton>
+        </Stack>
+        <Stack
+          gap={1}
+          divider={<Divider flexItem />}
+        >
+          {funnel.map((stage, index) => {
+            const blockers = openIssues.filter((issue) => issue.stage === index)
+            const loss = index ? 1 - stage.current / funnel[index - 1].current : null
+            const highestLoss = index === 1 || index === 2
+            return (
+              <Box
+                key={stage.label}
+                className={styles.funnelRow}
+              >
+                <Typography variant="body2">{stage.label}</Typography>
+                <Box className={styles.funnelDetails}>
+                  {loss === null ? null : (
+                    <Typography
+                      color={highestLoss ? "error.main" : "text.secondary"}
+                      variant="caption"
+                      className={styles.loss}
+                    >
+                      ↓ 流失 {Math.round(loss * 100)}%{highestLoss ? "（最大流失）" : ""}
+                    </Typography>
+                  )}
+                  <Box className={styles.funnelBars}>
+                    <Box
+                      className={index === funnel.length - 1 ? styles.finalBar : styles.currentBar}
+                      sx={{ width: `${(stage.current / funnelMaximum) * 100}%` }}
+                    />
+                    <Box
+                      sx={{ width: `${(stage.previous / funnelMaximum) * 100}%` }}
+                      className={styles.previousBar}
+                    />
+                  </Box>
+                  {blockers.length ? (
+                    <Typography
+                      color="error.main"
+                      variant="caption"
+                      className={styles.blocker}
+                    >
+                      ⚠ {blockers.length} 項未結問題阻擋此階段：{blockers.map((issue) => issue.id).join("、")}
+                    </Typography>
+                  ) : null}
+                </Box>
                 <Typography
-                  color="text.secondary"
-                  variant="caption"
+                  variant="body2"
+                  className={`${styles.numeric} ${styles.funnelValue}`}
                 >
-                  累計 · 細線為 4 週前
+                  {stage.current.toLocaleString()}
                 </Typography>
               </Box>
-              <TextButton onClick={() => open(citizenProject.id)}>詳情 →</TextButton>
-            </Stack>
-            <Stack
-              gap={1}
-              divider={<Divider flexItem />}
+            )
+          })}
+        </Stack>
+      </PaperCard>
+
+      <PaperCard>
+        <Box>
+          <Typography variant="h4">回報問題與嚴重度</Typography>
+          <Typography
+            color="text.secondary"
+            variant="caption"
+          >
+            阻礙公民開發成功的問題
+          </Typography>
+        </Box>
+        <Box className={styles.summary}>
+          {(["high", "medium", "low"] as const).map((level) => (
+            <Box
+              key={level}
+              className={styles.summaryItem}
             >
-              {funnel.map((stage, index) => {
-                const blockers = openIssues.filter((issue) => issue.stage === index)
-                const loss = index ? 1 - stage.current / funnel[index - 1].current : null
-                const highestLoss = index === 1 || index === 2
-                return (
-                  <Box
-                    key={stage.label}
-                    className={styles.funnelRow}
+              <Typography
+                color="text.secondary"
+                variant="body2"
+                component="span"
+              >
+                未結 · {severity[level].label}
+              </Typography>
+              <Typography
+                color={level === "low" ? "text.primary" : `${severity[level].status}.main`}
+                variant="h3"
+                component="span"
+              >
+                {openIssues.filter((issue) => issue.severity === level).length}
+              </Typography>
+            </Box>
+          ))}
+          <Box className={styles.summaryItem}>
+            <Typography
+              color="text.secondary"
+              variant="body2"
+              component="span"
+            >
+              已解決
+            </Typography>
+            <Typography
+              variant="h3"
+              component="span"
+            >
+              {issues.length - openIssues.length}
+            </Typography>
+          </Box>
+        </Box>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>問題</TableCell>
+                <TableCell>工具</TableCell>
+                <TableCell>嚴重度</TableCell>
+                <TableCell>BU</TableCell>
+                <TableCell>狀態 / owner</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {issues.map((issue) => (
+                <TableRow
+                  key={issue.id}
+                  className={issue.status === "已解決" ? styles.resolved : undefined}
+                >
+                  <TableCell>
+                    <Typography
+                      fontWeight={700}
+                      variant="body2"
+                    >
+                      {issue.issue}
+                    </Typography>
+                    <Typography
+                      color="text.secondary"
+                      variant="caption"
+                    >
+                      回報 {dateLabel(issue.reportedAt)} · 阻擋「{funnel[issue.stage].label}」
+                    </Typography>
+                  </TableCell>
+                  <TableCell>{issue.tool}</TableCell>
+                  <TableCell>
+                    <StatusChip
+                      label={severity[issue.severity].label}
+                      color={severity[issue.severity].status}
+                    />
+                  </TableCell>
+                  <TableCell>{issue.bu}</TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{issue.status}</Typography>
+                    <Typography
+                      color="text.secondary"
+                      variant="caption"
+                    >
+                      {issue.owner}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </PaperCard>
+
+      <PaperCard>
+        <Box>
+          <Typography variant="h4">種子教官 · 各 BU × 工具</Typography>
+          <Typography
+            color="text.secondary"
+            variant="caption"
+          >
+            紅色 0＝該 BU 此工具無教官
+          </Typography>
+        </Box>
+        <TableContainer>
+          <Table className={styles.seedTable}>
+            <TableHead>
+              <TableRow>
+                <TableCell>BU</TableCell>
+                {tools.map((tool) => (
+                  <TableCell
+                    key={tool}
+                    align="center"
                   >
-                    <Typography variant="body2">{stage.label}</Typography>
-                    <Box className={styles.funnelDetails}>
-                      {loss === null ? null : (
+                    {tool}
+                  </TableCell>
+                ))}
+                <TableCell align="center">合計</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {seedCoaches.map((coach) => (
+                <TableRow key={coach.bu}>
+                  <TableCell>
+                    <Typography
+                      fontWeight={700}
+                      variant="body2"
+                    >
+                      {coach.bu}
+                    </Typography>
+                  </TableCell>
+                  {coach.values.map((value, index) => (
+                    <TableCell
+                      key={tools[index]}
+                      align="center"
+                      className={value ? styles.numeric : styles.zero}
+                    >
+                      {value}
+                    </TableCell>
+                  ))}
+                  <TableCell
+                    align="center"
+                    className={styles.numeric}
+                  >
+                    <strong>{total(coach.values)}</strong>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell variant="body">合計</TableCell>
+                {columnTotals.map((value, index) => (
+                  <TableCell
+                    key={tools[index]}
+                    align="center"
+                    variant="body"
+                    className={styles.numeric}
+                  >
+                    <strong>{value}</strong>
+                  </TableCell>
+                ))}
+                <TableCell
+                  align="center"
+                  variant="body"
+                  className={styles.numeric}
+                >
+                  <strong>{total(columnTotals)}</strong>
+                </TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </TableContainer>
+        <Typography
+          color="text.secondary"
+          variant="caption"
+        >
+          建議比例：每 25 位活躍開發者至少 1 位該工具教官；缺口優先由同 BU L3 學員補位。
+        </Typography>
+      </PaperCard>
+
+      <PaperCard>
+        <Box>
+          <Typography variant="h4">即將開課</Typography>
+          <Typography
+            color="text.secondary"
+            variant="caption"
+          >
+            未來 4 週
+          </Typography>
+        </Box>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>日期</TableCell>
+                <TableCell>主題</TableCell>
+                <TableCell>工具 / 級別</TableCell>
+                <TableCell>對象</TableCell>
+                <TableCell>報名</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {trainings.map((training) => {
+                const rate = Math.round((training.booked / training.capacity) * 100)
+                return (
+                  <TableRow key={`${training.date}-${training.topic}`}>
+                    <TableCell className={styles.numeric}>{dateLabel(training.date)}</TableCell>
+                    <TableCell>{training.topic}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2">{training.tool}</Typography>
+                      <Typography
+                        color="text.secondary"
+                        variant="caption"
+                      >
+                        {training.level}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>{training.audience}</TableCell>
+                    <TableCell>
+                      <Typography
+                        variant="body2"
+                        className={styles.numeric}
+                      >
+                        {training.booked} / {training.capacity}
+                      </Typography>
+                      <ThresholdProgress
+                        color={rate < 50 ? "warning" : "secondary"}
+                        value={rate}
+                      />
+                      {rate < 50 ? (
                         <Typography
-                          color={highestLoss ? "error.main" : "text.secondary"}
+                          color="warning.main"
                           variant="caption"
-                          className={styles.loss}
                         >
-                          ↓ 流失 {Math.round(loss * 100)}%{highestLoss ? "（最大流失）" : ""}
-                        </Typography>
-                      )}
-                      <Box className={styles.funnelBars}>
-                        <Box
-                          className={index === funnel.length - 1 ? styles.finalBar : styles.currentBar}
-                          sx={{ width: `${(stage.current / funnelMaximum) * 100}%` }}
-                        />
-                        <Box
-                          sx={{ width: `${(stage.previous / funnelMaximum) * 100}%` }}
-                          className={styles.previousBar}
-                        />
-                      </Box>
-                      {blockers.length ? (
-                        <Typography
-                          color="error.main"
-                          variant="caption"
-                          className={styles.blocker}
-                        >
-                          ⚠ {blockers.length} 項未結問題阻擋此階段：{blockers.map((issue) => issue.id).join("、")}
+                          報名偏低
                         </Typography>
                       ) : null}
-                    </Box>
-                    <Typography
-                      variant="body2"
-                      className={`${styles.numeric} ${styles.funnelValue}`}
-                    >
-                      {stage.current.toLocaleString()}
-                    </Typography>
-                  </Box>
-                )
-              })}
-            </Stack>
-          </Stack>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          component="section"
-          className={styles.panel}
-        >
-          <Stack gap={1.5}>
-            <Box>
-              <Typography variant="h4">回報問題與嚴重度</Typography>
-              <Typography
-                color="text.secondary"
-                variant="caption"
-              >
-                阻礙公民開發成功的問題
-              </Typography>
-            </Box>
-            <Box className={styles.summary}>
-              {(["high", "medium", "low"] as const).map((level) => (
-                <Box
-                  key={level}
-                  className={styles.summaryItem}
-                >
-                  <Typography
-                    color="text.secondary"
-                    variant="body2"
-                    component="span"
-                  >
-                    未結 · {severity[level].label}
-                  </Typography>
-                  <Typography
-                    color={level === "low" ? "text.primary" : `${severity[level].status}.main`}
-                    variant="h3"
-                    component="span"
-                  >
-                    {openIssues.filter((issue) => issue.severity === level).length}
-                  </Typography>
-                </Box>
-              ))}
-              <Box className={styles.summaryItem}>
-                <Typography
-                  color="text.secondary"
-                  variant="body2"
-                  component="span"
-                >
-                  已解決
-                </Typography>
-                <Typography
-                  variant="h3"
-                  component="span"
-                >
-                  {issues.length - openIssues.length}
-                </Typography>
-              </Box>
-            </Box>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>問題</TableCell>
-                    <TableCell>工具</TableCell>
-                    <TableCell>嚴重度</TableCell>
-                    <TableCell>BU</TableCell>
-                    <TableCell>狀態 / owner</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {issues.map((issue) => (
-                    <TableRow
-                      key={issue.id}
-                      className={issue.status === "已解決" ? styles.resolved : undefined}
-                    >
-                      <TableCell>
-                        <Typography
-                          fontWeight={700}
-                          variant="body2"
-                        >
-                          {issue.issue}
-                        </Typography>
-                        <Typography
-                          color="text.secondary"
-                          variant="caption"
-                        >
-                          回報 {dateLabel(issue.reportedAt)} · 阻擋「{funnel[issue.stage].label}」
-                        </Typography>
-                      </TableCell>
-                      <TableCell>{issue.tool}</TableCell>
-                      <TableCell>
-                        <StatusChip
-                          label={severity[issue.severity].label}
-                          color={severity[issue.severity].status}
-                        />
-                      </TableCell>
-                      <TableCell>{issue.bu}</TableCell>
-                      <TableCell>
-                        <Typography variant="body2">{issue.status}</Typography>
-                        <Typography
-                          color="text.secondary"
-                          variant="caption"
-                        >
-                          {issue.owner}
-                        </Typography>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Stack>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          component="section"
-          className={styles.panel}
-        >
-          <Stack gap={1.5}>
-            <Box>
-              <Typography variant="h4">種子教官 · 各 BU × 工具</Typography>
-              <Typography
-                color="text.secondary"
-                variant="caption"
-              >
-                紅色 0＝該 BU 此工具無教官
-              </Typography>
-            </Box>
-            <TableContainer>
-              <Table className={styles.seedTable}>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>BU</TableCell>
-                    {tools.map((tool) => (
-                      <TableCell
-                        key={tool}
-                        align="center"
-                      >
-                        {tool}
-                      </TableCell>
-                    ))}
-                    <TableCell align="center">合計</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {seedCoaches.map((coach) => (
-                    <TableRow key={coach.bu}>
-                      <TableCell>
-                        <Typography
-                          fontWeight={700}
-                          variant="body2"
-                        >
-                          {coach.bu}
-                        </Typography>
-                      </TableCell>
-                      {coach.values.map((value, index) => (
-                        <TableCell
-                          key={tools[index]}
-                          align="center"
-                          className={value ? styles.numeric : styles.zero}
-                        >
-                          {value}
-                        </TableCell>
-                      ))}
-                      <TableCell
-                        align="center"
-                        className={styles.numeric}
-                      >
-                        <strong>{total(coach.values)}</strong>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-                <TableFooter>
-                  <TableRow>
-                    <TableCell variant="body">合計</TableCell>
-                    {columnTotals.map((value, index) => (
-                      <TableCell
-                        key={tools[index]}
-                        align="center"
-                        variant="body"
-                        className={styles.numeric}
-                      >
-                        <strong>{value}</strong>
-                      </TableCell>
-                    ))}
-                    <TableCell
-                      align="center"
-                      variant="body"
-                      className={styles.numeric}
-                    >
-                      <strong>{total(columnTotals)}</strong>
                     </TableCell>
                   </TableRow>
-                </TableFooter>
-              </Table>
-            </TableContainer>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </PaperCard>
+
+      <PaperCard>
+        <Stack
+          gap={0.5}
+          flexWrap="wrap"
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+        >
+          <Box>
+            <Typography variant="h4">AI Governance 與 ISO/IEC 42001 路徑</Typography>
             <Typography
               color="text.secondary"
               variant="caption"
             >
-              建議比例：每 25 位活躍開發者至少 1 位該工具教官；缺口優先由同 BU L3 學員補位。
+              委員會與框架 2027 年中 · 認證 2027 年底
             </Typography>
-          </Stack>
-        </Paper>
-
-        <Paper
-          variant="outlined"
-          component="section"
-          className={styles.panel}
+          </Box>
+          <TextButton onClick={() => open(governanceProject.id)}>詳情 →</TextButton>
+        </Stack>
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>里程碑</TableCell>
+                <TableCell>期限</TableCell>
+                <TableCell>狀態</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {governancePath.map((item) => (
+                <TableRow key={item.milestone}>
+                  <TableCell>{item.milestone}</TableCell>
+                  <TableCell className={styles.numeric}>{item.due}</TableCell>
+                  <TableCell>
+                    <StatusChip
+                      label={item.label}
+                      color={item.status}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Typography
+          color="text.secondary"
+          variant="caption"
         >
-          <Stack gap={1.5}>
-            <Box>
-              <Typography variant="h4">即將開課</Typography>
-              <Typography
-                color="text.secondary"
-                variant="caption"
-              >
-                未來 4 週
-              </Typography>
-            </Box>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>日期</TableCell>
-                    <TableCell>主題</TableCell>
-                    <TableCell>工具 / 級別</TableCell>
-                    <TableCell>對象</TableCell>
-                    <TableCell>報名</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {trainings.map((training) => {
-                    const rate = Math.round((training.booked / training.capacity) * 100)
-                    return (
-                      <TableRow key={`${training.date}-${training.topic}`}>
-                        <TableCell className={styles.numeric}>{dateLabel(training.date)}</TableCell>
-                        <TableCell>{training.topic}</TableCell>
-                        <TableCell>
-                          <Typography variant="body2">{training.tool}</Typography>
-                          <Typography
-                            color="text.secondary"
-                            variant="caption"
-                          >
-                            {training.level}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>{training.audience}</TableCell>
-                        <TableCell>
-                          <Typography
-                            variant="body2"
-                            className={styles.numeric}
-                          >
-                            {training.booked} / {training.capacity}
-                          </Typography>
-                          <ThresholdProgress
-                            color={rate < 50 ? "warning" : "secondary"}
-                            value={rate}
-                          />
-                          {rate < 50 ? (
-                            <Typography
-                              color="warning.main"
-                              variant="caption"
-                            >
-                              報名偏低
-                            </Typography>
-                          ) : null}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Stack>
-        </Paper>
+          重大資安與合規風險獨立紅燈，不被平均進度稀釋。
+        </Typography>
+      </PaperCard>
 
-        <Paper
-          variant="outlined"
-          component="section"
-          className={styles.panel}
-        >
-          <Stack gap={2}>
-            <Stack
-              gap={0.5}
-              direction="row"
-              flexWrap="wrap"
-              alignItems="center"
-              justifyContent="space-between"
-            >
-              <Box>
-                <Typography variant="h4">AI Governance 與 ISO/IEC 42001 路徑</Typography>
-                <Typography
-                  color="text.secondary"
-                  variant="caption"
-                >
-                  委員會與框架 2027 年中 · 認證 2027 年底
-                </Typography>
-              </Box>
-              <TextButton onClick={() => open(governanceProject.id)}>詳情 →</TextButton>
-            </Stack>
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>里程碑</TableCell>
-                    <TableCell>期限</TableCell>
-                    <TableCell>狀態</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {governancePath.map((item) => (
-                    <TableRow key={item.milestone}>
-                      <TableCell>{item.milestone}</TableCell>
-                      <TableCell className={styles.numeric}>{item.due}</TableCell>
-                      <TableCell>
-                        <StatusChip
-                          label={item.label}
-                          color={item.status}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <Typography
-              color="text.secondary"
-              variant="caption"
-            >
-              重大資安與合規風險獨立紅燈，不被平均進度稀釋。
-            </Typography>
-          </Stack>
-        </Paper>
-      </Stack>
       <Drawer
         open={isOpen}
         onClose={navigation.onClose}

@@ -26,7 +26,7 @@ import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import { useState } from "react"
 import AccountInsightDrawerButton from "./AccountInsightDrawerButton"
-import { accounts as initialAccounts, roleLabels, type Account, type AccountRole } from "./accounts.mock"
+import { accounts as initialAccounts, roleLabels, type Account, type AccountRole } from "./data/accounts.mock"
 import AccountsHouseDrawerButton from "./AccountsHouseDrawerButton"
 
 function scopeLabel(account: Account, count: number) {
@@ -65,7 +65,7 @@ export default function AccountsPage() {
   }
 
   return (
-    <Stack gap={2}>
+    <>
       <PageHeader>帳號與授權</PageHeader>
       <Stack
         gap={2}
@@ -231,10 +231,20 @@ export default function AccountsPage() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRoleChange(null)}>取消</Button>
-          <Button onClick={confirmRole}>確認</Button>
+          <Button
+            variant="contained"
+            onClick={() => setRoleChange(null)}
+          >
+            取消
+          </Button>
+          <Button
+            variant="contained"
+            onClick={confirmRole}
+          >
+            確認
+          </Button>
         </DialogActions>
       </Dialog>
-    </Stack>
+    </>
   )
 }

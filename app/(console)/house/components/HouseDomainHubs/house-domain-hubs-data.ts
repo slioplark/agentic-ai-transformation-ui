@@ -1,4 +1,4 @@
-import type { DomainHub, DomainHubAsset } from "@(control)/house/house.mock"
+import type { DomainHub, DomainHubAsset } from "@(control)/house/data/house.mock"
 
 export const assets: { key: DomainHubAsset; name: string; projectId: string; registry?: string }[] = [
   { key: "data", name: "Domain Data Lakes", projectId: "lake", registry: "Data Directory" },
@@ -22,4 +22,3 @@ export function coverage(hub: DomainHub, asset: DomainHubAsset): [number, number
       return hub.need.rules
   }
 }
-

@@ -3,6 +3,7 @@ import { api } from "@lib/api/client"
 export type User = {
   user_id: string
   name: string
+  role?: string | null
   email: string
   title: string
   department: string

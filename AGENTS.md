@@ -6,7 +6,7 @@ Keep changes focused on the requested work. Preserve existing behavior, public c
 
 Before editing, inspect the relevant package and lockfile, route and app structure, theme/provider setup, nearby code, and available checks. Follow the installed Next.js and MUI APIs rather than assuming current documentation applies.
 
-Start from the closest established pattern. Treat a new dependency, component library, styling system, provider, or cache as an architectural change that requires explicit user direction. When guidance and the repository disagree, follow the repository unless the user asks to change it.
+Start from the closest established pattern consistent with these guidelines. Treat a new dependency, component library, styling system, provider, or cache as an architectural change that requires explicit user direction. When general guidance and the repository disagree, follow the repository unless the user asks to change it.
 
 Choose the smallest change that meets the requirement. Keep decisions explainable, preserve accessibility and responsive behavior, and report validation honestly.
 
@@ -20,7 +20,7 @@ Prefer theme-aware styling to ordinary inline `style`. Avoid `!important`, broad
 
 Prefer default component styling. Make styling or layout exceptions only when content, interaction, accessibility, or a documented visual requirement calls for them; keep those exceptions local and explicit.
 
-Use the simplest parent layout that expresses the intended structure. For sibling spacing, prefer a parent `Stack`, flex, grid, or MUI `List` with `gap` when practical. Use padding for internal space, and use margin when it expresses a local outer relationship that the parent layout cannot represent cleanly. Keep spacing, alignment, and layout exceptions consistent with the surrounding UI.
+Use the simplest parent layout that expresses the intended structure. The shared main layout owns spacing between page-level regions; do not wrap an entire page solely to provide that spacing. Verify the shared layout supplies the expected spacing before relying on it; resolve a mismatch in the shared layout when in scope, or report it otherwise. For distinct nested regions, use a parent `Stack`, flex, grid, or MUI `List` with `gap` when practical. Use padding for internal space, and use margin when it expresses a local outer relationship that the parent layout cannot represent cleanly. Keep spacing, alignment, and layout exceptions consistent with the surrounding UI.
 
 Use MUI `Typography` variants and the shared theme when text needs a typographic role, scale, or weight. Use semantic native elements such as `span`, `strong`, and `label` for inline or semantic text when no Typography variant is needed. Avoid text micro-typography overrides unless they serve a clear design requirement.
 
@@ -29,6 +29,8 @@ For MUI `Typography`, avoid setting `component` and `variant` together by defaul
 ## Component and page structure
 
 Organize pages around meaningful visual or behavioral regions. Extract or reuse components when doing so improves cohesion, consistency, or a domain boundary; avoid both oversized page components and needless wrappers. Keep nontrivial data transformations and state transitions out of large JSX expressions, and use types that reflect the domain data.
+
+When designing forms, start with the shared `app/components/FormFields/FormFields.tsx` and reuse it where it fits the form's needs. Use the submit button's `onClick` to validate and submit rather than the form's `onSubmit`; preserve appropriate keyboard interaction and prevent duplicate submissions.
 
 Use semantic HTML and accessible names, keyboard interaction, visible states, and focus behavior. Build responsive layouts from the intended hierarchy and existing breakpoints. Preserve existing app behavior and data contracts unless the request explicitly changes them.
 
@@ -56,6 +58,7 @@ lib/
 - Keep `lib/api/client.ts` React-independent. It owns the API base URL, native `fetch`, request/response parsing, shared HTTP methods, and `ApiError`; do not add React or SWR imports there.
 - Keep endpoint functions and their request/response types in `lib/api/<domain>.ts`. Keep client-side SWR hooks in `lib/hooks/`, mark them `"use client"`, and use action-specific names when they represent a specific domain action.
 - Hooks may call domain API functions but must not add another `fetch` implementation. Pages and components must not call native `fetch` directly.
+- Route API request failures through the application's global error handling, preserving the error from the shared transport. Do not add page- or component-specific generic API error messages or duplicate notifications. Ensure failures from reads and mutations reach the global handler once, including when caught locally. Keep input validation and interaction-specific state separate, and do not present a failed request as an empty or successful result.
 - Use explicit imports such as `@lib/api/client`, `@lib/api/auth`, and `@lib/hooks/use-sign-in`. Keep domain types close to their API functions and use type-only imports where appropriate.
 - Keep `NEXT_PUBLIC_API_BASE_URL` in environment configuration. Do not hardcode deployment-specific hostnames, credentials, certificates, or connection endpoints in TypeScript.
 

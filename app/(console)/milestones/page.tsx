@@ -1,11 +1,16 @@
 "use client"
 
 import PageHeader from "@(control)/components/PageHeader"
-import { daysBetween, projectStatus, projects, snapshot, type ProjectData } from "@(control)/data/projects.mock"
+import {
+  daysBetween,
+  projectStatus,
+  projects,
+  snapshot,
+  type ProjectData,
+} from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
 import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
-import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useMemo, useState } from "react"
@@ -64,30 +69,28 @@ function MilestonesPageContent() {
 
   return (
     <>
-      <Stack gap={2}>
-        <PageHeader>專案與 D-gate</PageHeader>
-        <MilestoneFilterBar
-          area={area}
-          query={query}
-          status={status}
-          totalCount={projects.length}
-          resultCount={visibleProjects.length}
-          onAreaChange={setArea}
-          onQueryChange={setQuery}
-          onStatusChange={setStatus}
-        />
-        <MilestoneTable
-          onOpen={(project) => open(project.id)}
-          projects={visibleProjects}
-        />
-        <Typography
-          color="text.secondary"
-          variant="caption"
-        >
-          點選整列即可打開詳情。D1–D5
-          同樣適用於自助與公民開發。原訂基準不隨預測變動；重新定基準需保留核准人、核准日期與變更原因。
-        </Typography>
-      </Stack>
+      <PageHeader>專案與 D-gate</PageHeader>
+      <MilestoneFilterBar
+        area={area}
+        query={query}
+        status={status}
+        totalCount={projects.length}
+        resultCount={visibleProjects.length}
+        onAreaChange={setArea}
+        onQueryChange={setQuery}
+        onStatusChange={setStatus}
+      />
+      <MilestoneTable
+        onOpen={(project) => open(project.id)}
+        projects={visibleProjects}
+      />
+      <Typography
+        color="text.secondary"
+        variant="caption"
+      >
+        點選整列即可打開詳情。D1–D5
+        同樣適用於自助與公民開發。原訂基準不隨預測變動；重新定基準需保留核准人、核准日期與變更原因。
+      </Typography>
       <Drawer
         open={isOpen}
         onClose={navigation.onClose}
@@ -107,13 +110,7 @@ function MilestonesPageContent() {
 
 export default function MilestonesPage() {
   return (
-    <Suspense
-      fallback={
-        <Stack>
-          <PageHeader>專案與 D-gate</PageHeader>
-        </Stack>
-      }
-    >
+    <Suspense fallback={<PageHeader>專案與 D-gate</PageHeader>}>
       <MilestonesPageContent />
     </Suspense>
   )

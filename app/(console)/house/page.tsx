@@ -2,36 +2,18 @@
 
 import PageHeader from "@(control)/components/PageHeader"
 import HouseDomainHubs from "@(control)/house/components/HouseDomainHubs/HouseDomainHubs"
-import HouseInsight, { type InsightRanks } from "@(control)/house/components/HouseInsight/HouseInsight"
-import forestViewBlueprint from "@(control)/house/foreset-view.mock.json"
-import { domainHubs, insights } from "@(control)/house/house.mock"
-import { useProjects } from "@lib/hooks/use-projects"
+import HouseInsight from "@(control)/house/components/HouseInsight/HouseInsight"
+import { domainHubs, insights } from "@(control)/house/data/house.mock"
 import Box from "@mui/material/Box"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
-import { useMemo } from "react"
 import HouseAiInfra from "./components/HouseAiInfra/HouseAiInfra"
-import { buildForestView, type ForestTrunkBlueprint } from "./components/HouseForestTree/HouseForestTree"
 import HousePillar from "./components/HousePillar/HousePillar"
 import styles from "./page.module.css"
 
-const forestBlueprint = forestViewBlueprint as Record<string, ForestTrunkBlueprint[]>
-
 export default function HousePage() {
-  const { data, error, isLoading } = useProjects()
-  const ranksByInsight = useMemo(() => {
-    const ranks = new Map<string, InsightRanks>()
-    if (!data) return ranks
-
-    for (const insight of insights) {
-      ranks.set(insight.id, buildForestView(forestBlueprint[insight.id] ?? [], data).ranks)
-    }
-
-    return ranks
-  }, [data])
-
   return (
-    <Stack gap={2}>
+    <>
       <PageHeader>房子進度圖</PageHeader>
       <Box component="section">
         <Box
@@ -55,11 +37,7 @@ export default function HousePage() {
               gap={0.5}
               className={styles.matrix}
             >
-              <HouseInsight
-                insights={insights}
-                rankStatus={isLoading ? "loading" : error ? "unavailable" : undefined}
-                ranksByInsight={ranksByInsight}
-              />
+              <HouseInsight insights={insights} />
               <HouseDomainHubs domainHubs={domainHubs} />
               <HouseAiInfra />
             </Stack>
@@ -67,6 +45,6 @@ export default function HousePage() {
           <HousePillar kind="citizen" />
         </Box>
       </Box>
-    </Stack>
+    </>
   )
 }

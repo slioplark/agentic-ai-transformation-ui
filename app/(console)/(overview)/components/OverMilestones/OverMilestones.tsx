@@ -1,4 +1,4 @@
-import { daysBetween, formatDate, upcoming, type ProjectData } from "@(control)/data/projects.mock"
+import { daysBetween, formatDate, upcoming, type ProjectData } from "@(control)/data/projects/projects.mock"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
