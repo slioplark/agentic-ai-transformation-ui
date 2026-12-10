@@ -1,9 +1,9 @@
-import type { ForestBranch, ForestGrove, ForestProjectBreadcrumb, ForestTrunk } from "@lib/types/forest-view"
 import ForestProjectFormDialog from "@(control)/components/ForestProjectFormDialog/ForestProjectFormDialog"
 import { getForestProjectBreadcrumb } from "@(control)/components/ForestView/forestViewUtils"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
 import type { ForestProject } from "@lib/api/forest-projects"
+import type { ForestBranch, ForestGrove, ForestProjectBreadcrumb, ForestTrunk } from "@lib/types/forest-view"
 import EnergySavingsLeafIcon from "@mui/icons-material/EnergySavingsLeaf"
 import ForestIcon from "@mui/icons-material/Forest"
 import NatureIcon from "@mui/icons-material/Nature"
@@ -188,7 +188,7 @@ export default function HouseForestTree({ id, label, groves }: HouseForestTreePr
           ))}
         </SimpleTreeView>
       ) : (
-        <Typography color="text.secondary">目前沒有 Forest View 資料。</Typography>
+        <Typography color="text.secondary">目前沒有可顯示的資料。</Typography>
       )}
       {selectedProject ? (
         <ForestProjectFormDialog

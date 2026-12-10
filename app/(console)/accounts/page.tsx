@@ -5,7 +5,6 @@ import EditIcon from "@mui/icons-material/Edit"
 import SearchIcon from "@mui/icons-material/Search"
 import Button from "@mui/material/Button"
 import Dialog from "@mui/material/Dialog"
-import DialogActions from "@mui/material/DialogActions"
 import DialogContent from "@mui/material/DialogContent"
 import DialogContentText from "@mui/material/DialogContentText"
 import DialogTitle from "@mui/material/DialogTitle"
@@ -26,8 +25,8 @@ import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import { useState } from "react"
 import AccountInsightDrawerButton from "./AccountInsightDrawerButton"
-import { accounts as initialAccounts, roleLabels, type Account, type AccountRole } from "./data/accounts.mock"
 import AccountsHouseDrawerButton from "./AccountsHouseDrawerButton"
+import { accounts as initialAccounts, roleLabels, type Account, type AccountRole } from "./data/accounts.mock"
 
 function scopeLabel(account: Account, count: number) {
   if (account.role === "admin") return "全部"
@@ -221,29 +220,30 @@ export default function AccountsPage() {
         open={roleChange !== null}
         onClose={() => setRoleChange(null)}
       >
-        <DialogTitle>確認變更角色</DialogTitle>
+        <DialogTitle>是否變更角色</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            {roleChange ? `將 ${roleChange.account.user.name} 的角色變更為「${roleLabels[roleChange.role]}」？` : ""}
-            {roleChange?.role === "admin" ? "變更後可編輯全部區塊與專案。" : null}
-            {roleChange?.role === "editor" ? "變更後可編輯已指派的區塊與專案。" : null}
-            {roleChange?.role === "viewer" ? "變更後將無法編輯任何區塊與專案。" : null}
-          </DialogContentText>
+          <Stack gap={2}>
+            <DialogContentText>
+              {roleChange ? `將 ${roleChange.account.user.name} 的角色變更為「${roleLabels[roleChange.role]}」？` : ""}
+              {roleChange?.role === "admin" ? "變更後可編輯全部區塊與專案。" : null}
+              {roleChange?.role === "editor" ? "變更後可編輯已指派的區塊與專案。" : null}
+              {roleChange?.role === "viewer" ? "變更後將無法編輯任何區塊與專案。" : null}
+            </DialogContentText>
+            <Stack
+              gap={1}
+              direction="row"
+              justifyContent="flex-end"
+            >
+              <Button onClick={() => setRoleChange(null)}>取消</Button>
+              <Button
+                variant="contained"
+                onClick={confirmRole}
+              >
+                確認
+              </Button>
+            </Stack>
+          </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button
-            variant="contained"
-            onClick={() => setRoleChange(null)}
-          >
-            取消
-          </Button>
-          <Button
-            variant="contained"
-            onClick={confirmRole}
-          >
-            確認
-          </Button>
-        </DialogActions>
       </Dialog>
     </>
   )

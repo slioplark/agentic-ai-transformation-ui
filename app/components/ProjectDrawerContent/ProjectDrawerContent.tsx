@@ -13,6 +13,7 @@ import {
   snapshot,
   type ProjectData,
 } from "@(control)/data/projects/projects.mock"
+import DeploymentStages from "@app/components/DeploymentStages/DeploymentStages"
 import DrawerHeaderActions, { type DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
@@ -45,15 +46,11 @@ const labels = {
 } as const
 
 export function DeploymentProgress({ project }: { project: ProjectData }) {
-  const status = projectStatus(project)
   return project.deployment ? (
     <PaperCard>
+      <Typography variant="h4">部署進度</Typography>
       <Stack gap={0.5}>
-        <Typography variant="h4">部署進度</Typography>
-        <ThresholdProgress
-          color={status}
-          value={project.deployment.actual ?? (project.deployment.done ?? 0) * 20}
-        />
+        <DeploymentStages project={project} />
         <Typography
           color="text.secondary"
           variant="caption"
@@ -154,13 +151,13 @@ export default function ProjectDrawerContent({
             </Typography>
           </PaperCard>
           <PaperCard>
+            <Typography
+              color="text.secondary"
+              variant="caption"
+            >
+              D-gate 已驗收 / 截至當日計畫
+            </Typography>
             <Stack gap={0.5}>
-              <Typography
-                color="text.secondary"
-                variant="caption"
-              >
-                D-gate 已驗收 / 截至當日計畫
-              </Typography>
               <Typography variant="h6">
                 {actualProgress(project)}% / {plannedProgress(project)}%
               </Typography>
@@ -207,18 +204,18 @@ export default function ProjectDrawerContent({
       {details ?? (
         <>
           <PaperCard>
+            <Stack
+              gap={0.5}
+              direction="row"
+              alignItems="center"
+            >
+              <Typography variant="h4">負責人最新填報</Typography>
+              <Chip
+                size="small"
+                label={project.reportedAt ? "已填報" : "尚未人工填報"}
+              />
+            </Stack>
             <Stack gap={0.5}>
-              <Stack
-                gap={0.5}
-                direction="row"
-                alignItems="center"
-              >
-                <Typography variant="h4">負責人最新填報</Typography>
-                <Chip
-                  size="small"
-                  label={project.reportedAt ? "已填報" : "尚未人工填報"}
-                />
-              </Stack>
               <Typography
                 color="text.secondary"
                 variant="caption"
@@ -242,8 +239,8 @@ export default function ProjectDrawerContent({
           </PaperCard>
           <DeploymentProgress project={project} />
           <PaperCard>
+            <Typography variant="h4">下一步與復原計畫</Typography>
             <Stack gap={0.5}>
-              <Typography variant="h4">下一步與復原計畫</Typography>
               <Typography variant="body2">
                 <strong>{project.issue}</strong>
               </Typography>
@@ -318,8 +315,8 @@ export default function ProjectDrawerContent({
             </TableContainer>
           </PaperCard>
           <PaperCard>
+            <Typography variant="h4">上游依賴</Typography>
             <Stack gap={0.5}>
-              <Typography variant="h4">上游依賴</Typography>
               {upstream.length ? (
                 upstream.map((item) => (
                   <Stack

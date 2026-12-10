@@ -2,6 +2,7 @@
 
 import PageHeader from "@(control)/components/PageHeader"
 import { insights } from "@(control)/house/data/house.mock"
+import PaperCard from "@app/components/PaperCard/PaperCard"
 import type { ForestNode } from "@lib/api/forest-nodes"
 import { useForestNodes } from "@lib/hooks/use-forest-nodes"
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined"
@@ -11,7 +12,6 @@ import ForestIcon from "@mui/icons-material/Forest"
 import NatureIcon from "@mui/icons-material/Nature"
 import PolylineIcon from "@mui/icons-material/Polyline"
 import IconButton from "@mui/material/IconButton"
-import PaperCard from "@app/components/PaperCard/PaperCard"
 import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
 import Tab from "@mui/material/Tab"
@@ -146,14 +146,13 @@ export default function ForestManagePage() {
           </Tabs>
           {isLoading && !nodes ? (
             <Stack>
-              <Skeleton height={40} />
-              <Skeleton height={40} />
-              <Skeleton height={40} />
-              <Skeleton height={40} />
-              <Skeleton height={40} />
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Skeleton
+                  key={index}
+                  height={40}
+                />
+              ))}
             </Stack>
-          ) : nodes && !root ? (
-            <Typography color="text.secondary">找不到對應的 Insight 節點。</Typography>
           ) : root && groves.length ? (
             <SimpleTreeView
               key={root.node_id}
@@ -163,9 +162,14 @@ export default function ForestManagePage() {
             >
               {groves.map(renderNode)}
             </SimpleTreeView>
-          ) : nodes ? (
-            <Typography color="text.secondary">目前沒有下層節點。</Typography>
-          ) : null}
+          ) : (
+            <Typography
+              mx="auto"
+              color="text.secondary"
+            >
+              目前沒有可顯示的資料
+            </Typography>
+          )}
         </Stack>
       </PaperCard>
       {form ? (
