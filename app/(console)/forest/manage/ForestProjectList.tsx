@@ -1,5 +1,6 @@
 import ForestProjectFormDialog from "@(control)/components/ForestProjectFormDialog/ForestProjectFormDialog"
 import PaperCard from "@app/components/PaperCard/PaperCard"
+import Table, { type Config } from "@app/components/Table/Table"
 import TextButton from "@app/components/TextButton/TextButton"
 import type { ForestNode } from "@lib/api/forest-nodes"
 import type { ForestProject } from "@lib/api/forest-projects"
@@ -10,14 +11,7 @@ import EditIcon from "@mui/icons-material/Edit"
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"
 import Chip from "@mui/material/Chip"
 import IconButton from "@mui/material/IconButton"
-import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
-import Table from "@mui/material/Table"
-import TableBody from "@mui/material/TableBody"
-import TableCell from "@mui/material/TableCell"
-import TableContainer from "@mui/material/TableContainer"
-import TableHead from "@mui/material/TableHead"
-import TableRow from "@mui/material/TableRow"
 import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import { useState } from "react"
@@ -92,7 +86,9 @@ export default function ForestProjectList({
   }
 
   const scopeIds = getDescendantIds(selectedNodeId ?? rootId, nodes ?? [])
-  const canShowResults = !!projects && (view !== "linked" || (!!nodes && !nodesError)) && !error
+  const loading = (isLoading && !projects) || (view === "linked" && !nodes && nodesLoading)
+  const hasError = Boolean(error || (view === "linked" && nodesError))
+  const canShowResults = !loading && !hasError
   const filteredProjects = (projects ?? [])
     .filter((project) => {
       if (view === "archived") return !!project.is_archived
@@ -103,6 +99,75 @@ export default function ForestProjectList({
     .sort(
       (first, second) => (first.sort_order ?? Number.MAX_SAFE_INTEGER) - (second.sort_order ?? Number.MAX_SAFE_INTEGER),
     )
+
+  const configs: Config<ForestProject>[] = [
+    {
+      key: "status",
+      header: "Status",
+      alignment: "center",
+      render: (project) => (
+        <Tooltip title={project.status?.trim() || "未設定"}>
+          <FiberManualRecordIcon
+            sx={{
+              color: statusColors[project.status?.trim().toLowerCase() ?? ""] ?? "text.disabled",
+              fontSize: 12,
+            }}
+          />
+        </Tooltip>
+      ),
+    },
+    {
+      key: "name",
+      header: "Name",
+      render: (project) => (
+        <TextButton
+          sx={{ textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere" }}
+          onClick={() => setSelectedProject(project)}
+        >
+          {project.name || "—"}
+        </TextButton>
+      ),
+    },
+    {
+      key: "digitalRank",
+      header: "Digital Rank",
+      render: (project) =>
+        project.current_digital_rank && project.target_digital_rank ? (
+          <ForestDigitalRank
+            targetRank={project.target_digital_rank}
+            currentRank={project.current_digital_rank}
+          />
+        ) : null,
+    },
+    {
+      key: "actions",
+      header: "",
+      render: () => (
+        <Stack direction="row">
+          <Tooltip title="編輯">
+            <span>
+              <IconButton
+                disabled
+                size="small"
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title="刪除">
+            <span>
+              <IconButton
+                disabled
+                size="small"
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Stack>
+      ),
+    },
+  ]
 
   return (
     <PaperCard sx={{ minWidth: 0 }}>
@@ -139,91 +204,12 @@ export default function ForestProjectList({
           />
         </Stack>
       </Stack>
-      <TableContainer>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ width: 0 }}>Status</TableCell>
-              <TableCell>Name</TableCell>
-              <TableCell sx={{ width: 0 }}>Digital Rank</TableCell>
-              <TableCell sx={{ width: 0 }}></TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {canShowResults
-              ? filteredProjects.map((project) => (
-                  <TableRow key={project.project_id}>
-                    <TableCell sx={{ textAlign: "center" }}>
-                      <Tooltip title={project.status?.trim() || "未設定"}>
-                        <FiberManualRecordIcon
-                          sx={{
-                            color: statusColors[project.status?.trim().toLowerCase() ?? ""] ?? "text.disabled",
-                            fontSize: 12,
-                          }}
-                        />
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell>
-                      <TextButton
-                        sx={{ textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere" }}
-                        onClick={() => setSelectedProject(project)}
-                      >
-                        {project.name || "—"}
-                      </TextButton>
-                    </TableCell>
-                    <TableCell>
-                      {project.current_digital_rank && project.target_digital_rank ? (
-                        <ForestDigitalRank
-                          targetRank={project.target_digital_rank}
-                          currentRank={project.current_digital_rank}
-                        />
-                      ) : null}
-                    </TableCell>
-                    <TableCell sx={{ px: 1 }}>
-                      <Stack direction="row">
-                        <Tooltip title="編輯">
-                          <span>
-                            <IconButton
-                              disabled
-                              size="small"
-                            >
-                              <EditIcon fontSize="small" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <Tooltip title="刪除">
-                          <span>
-                            <IconButton
-                              disabled
-                              size="small"
-                            >
-                              <DeleteIcon fontSize="small" />
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                      </Stack>
-                    </TableCell>
-                  </TableRow>
-                ))
-              : null}
-            {(isLoading && !projects) || (view === "linked" && !nodes && nodesLoading) ? (
-              Array.from({ length: 5 }, (_, rowIndex) => (
-                <TableRow key={rowIndex}>
-                  {Array.from({ length: 4 }, (_, cellIndex) => (
-                    <TableCell key={cellIndex}>
-                      <Skeleton />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : canShowResults && filteredProjects.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4}>目前沒有可顯示的資料。</TableCell>
-              </TableRow>
-            ) : null}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <Table
+        list={filteredProjects}
+        configs={configs}
+        loading={loading}
+        getRowKey={(project) => project.project_id}
+      />
       {selectedProject ? (
         <ForestProjectFormDialog
           key={selectedProject.project_id}

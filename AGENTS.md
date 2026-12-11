@@ -10,6 +10,16 @@ Start from the closest established pattern consistent with these guidelines. Tre
 
 Choose the smallest change that meets the requirement. Keep decisions explainable, preserve accessibility and responsive behavior, and report validation honestly.
 
+## Parameter and property ordering
+
+Use one ordering standard for all parameters and properties in code you generate or modify. This includes function, method, and constructor parameters; object destructuring; object literals and configuration objects; type and interface members; and JSX attributes. Apply the standard to nested structures as well.
+
+Place non-function entries before function-valued entries. Within each group, order entries by name length from short to long, retaining their relative order when names have the same length. Measure the parameter or property name, excluding optional markers, type annotations, and default values; for renamed object destructuring, use the source property name. Determine function-valued entries from their value or declared type, including optional functions and functions passed inline or by reference, rather than hardcoded names or naming prefixes. Object shorthand properties follow the same standard; JSX shorthand attributes without a value form a separate first group.
+
+For new internal positional APIs, order parameter declarations by this standard and keep every call site's arguments aligned with that declaration. Never sort positional call arguments independently or by their value length. Preserve existing public or external signatures, callback contracts, and array or tuple positions. Keep rest entries last and preserve dependencies between parameter defaults or destructuring initializers.
+
+Preserve behavior when ordering properties: treat spreads as boundaries and sort within the surrounding segments. Do not reorder entries when doing so would change evaluation order, property overrides, or an explicitly consumed property order; keep any necessary exception local and explain the concrete dependency. Review parameter and property ordering before completing each code change.
+
 ## UI, layout, and typography
 
 Use MUI when it provides a suitable component. Reuse the shared theme and component defaults before adding local values or overrides.
@@ -37,8 +47,6 @@ Use semantic HTML and accessible names, keyboard interaction, visible states, an
 Do not introduce `aria-label` or `aria-labelledby` automatically. Use either attribute only when the user explicitly requests it; do not add them as proactive accessibility annotations or propagate them to similar elements.
 
 Do not add an `id` to `Typography` solely to support an automatically added accessibility attribute. Keep a `Typography` id only when an explicit functional contract requires it, and remove any now-unused id or accessibility-attribute references together.
-
-In JSX opening tags, place shorthand attributes without a value before attributes with a value. Within each group, order attributes by property-name length from short to long, retaining the existing relative order when names have the same length. Apply this rule only to JSX attributes, not object keys, destructuring, types, or imports.
 
 ## API and data-fetching architecture
 

@@ -2,6 +2,7 @@
 
 import PageHeader from "@(control)/components/PageHeader"
 import PaperCard from "@app/components/PaperCard/PaperCard"
+import Table, { type Config } from "@app/components/Table/Table"
 import type { UserRole } from "@lib/api/users"
 import { useAuth } from "@lib/hooks/use-auth"
 import { useUpdateUserRole } from "@lib/hooks/use-update-user-role"
@@ -11,16 +12,8 @@ import SearchIcon from "@mui/icons-material/Search"
 import IconButton from "@mui/material/IconButton"
 import InputAdornment from "@mui/material/InputAdornment"
 import MenuItem from "@mui/material/MenuItem"
-import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
-import Table from "@mui/material/Table"
-import TableBody from "@mui/material/TableBody"
-import TableCell from "@mui/material/TableCell"
-import TableContainer from "@mui/material/TableContainer"
-import TableHead from "@mui/material/TableHead"
-import TableRow from "@mui/material/TableRow"
 import TextField from "@mui/material/TextField"
-import Typography from "@mui/material/Typography"
 import { useState } from "react"
 import { useSWRConfig } from "swr"
 import AccountAddDilaogButton from "./AccountAddDilaogButton"
@@ -34,7 +27,7 @@ export default function AccountsPage() {
   const { user } = useAuth()
   const { data: users, error, isLoading } = useUsers()
   const { mutate } = useSWRConfig()
-  const { trigger: updateRole, isMutating } = useUpdateUserRole()
+  const { isMutating, trigger: updateRole } = useUpdateUserRole()
 
   const accounts: Account[] = (users ?? []).map((item) => {
     const profile = user?.user_id === item.user_id ? user : null
@@ -47,7 +40,7 @@ export default function AccountsPage() {
   })
 
   const filteredAccounts = accounts.filter(
-    ({ user_id, role }) =>
+    ({ role, user_id }) =>
       (roleFilter === "" || role === roleFilter) && (searchResults === null || searchResults.has(user_id)),
   )
 
@@ -58,7 +51,7 @@ export default function AccountsPage() {
       term
         ? new Set(
             accounts
-              .filter(({ name, email, department, user_id }) =>
+              .filter(({ name, email, user_id, department }) =>
                 [name, email, department, user_id].some((value) => value?.toLowerCase().includes(term)),
               )
               .map(({ user_id }) => user_id),
@@ -88,6 +81,48 @@ export default function AccountsPage() {
     }
   }
 
+  const configs: Config<Account>[] = [
+    {
+      key: "name",
+      header: "姓名",
+      render: (account) => account.name,
+    },
+    {
+      key: "user_id",
+      header: "工號",
+      render: (account) => account.user_id,
+    },
+    {
+      key: "department",
+      header: "部門",
+      render: (account) => account.department,
+    },
+    {
+      key: "role",
+      header: "角色",
+      render: (account) => roleLabels[account.role as UserRole] ?? account.role,
+    },
+    {
+      key: "house",
+      header: "House Project",
+    },
+    {
+      key: "forest",
+      header: "Forest Project",
+    },
+    {
+      key: "actions",
+      header: "",
+      render: (account) => (
+        <AccountChangeRoleDialogButton
+          account={account}
+          isMutating={isMutating}
+          onSave={saveRole}
+        />
+      ),
+    },
+  ]
+
   return (
     <>
       <PageHeader>帳號與授權</PageHeader>
@@ -107,7 +142,6 @@ export default function AccountsPage() {
             size="small"
             label="搜尋"
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
             slotProps={{
               input: {
                 endAdornment: (
@@ -122,6 +156,7 @@ export default function AccountsPage() {
                 ),
               },
             }}
+            onChange={(event) => setSearchTerm(event.target.value)}
           />
           <TextField
             select
@@ -142,72 +177,22 @@ export default function AccountsPage() {
           </TextField>
         </Stack>
         <AccountAddDilaogButton
+          disabled={!users || Boolean(error)}
+          accounts={accounts}
           onAdd={() => {
             clearSearch()
             setRoleFilter("")
           }}
-          disabled={!users || Boolean(error)}
-          accounts={accounts}
         />
       </Stack>
-      <TableContainer
-        sx={{ p: 0, borderBottom: 0 }}
-        component={PaperCard}
-      >
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>姓名</TableCell>
-              <TableCell>工號</TableCell>
-              <TableCell>部門</TableCell>
-              <TableCell>角色</TableCell>
-              <TableCell>House Project</TableCell>
-              <TableCell>Forest Project</TableCell>
-              <TableCell></TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {!error
-              ? filteredAccounts.map((account) => (
-                  <TableRow key={account.user_id}>
-                    <TableCell>
-                      <Typography variant="subtitle2">{account.name || "—"}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="subtitle2">{account.user_id}</Typography>
-                    </TableCell>
-                    <TableCell>{account.department || "—"}</TableCell>
-                    <TableCell>{roleLabels[account.role as UserRole] ?? account.role}</TableCell>
-                    <TableCell>—</TableCell>
-                    <TableCell>—</TableCell>
-                    <TableCell>
-                      <AccountChangeRoleDialogButton
-                        onSave={saveRole}
-                        account={account}
-                        isMutating={isMutating}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              : null}
-            {!users && isLoading ? (
-              Array.from({ length: 5 }, (_, rowIndex) => (
-                <TableRow key={rowIndex}>
-                  {Array.from({ length: 7 }, (_, cellIndex) => (
-                    <TableCell key={cellIndex}>
-                      <Skeleton />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : users && !error && filteredAccounts.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7}>找不到符合條件的帳號。</TableCell>
-              </TableRow>
-            ) : null}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <PaperCard sx={{ p: 0, borderBottom: 0 }}>
+        <Table
+          list={filteredAccounts}
+          configs={configs}
+          loading={isLoading}
+          getRowKey={(account) => account.user_id}
+        />
+      </PaperCard>
     </>
   )
 }
