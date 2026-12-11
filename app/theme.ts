@@ -24,6 +24,7 @@ const theme = createTheme({
       },
     },
     MuiDialog: {
+      defaultProps: { fullWidth: true },
       styleOverrides: {
         paper: ({ theme }) => ({
           backgroundColor: theme.palette.background.default,
@@ -88,11 +89,11 @@ const theme = createTheme({
     },
     MuiTreeItem: {
       styleOverrides: {
-        content: {
+        content: ({ theme }) => ({
           "&:hover, &[data-selected], &[data-selected]:hover, &[data-selected][data-focused]": {
-            backgroundColor: "transparent",
+            backgroundColor: alpha(theme.palette.success.main, theme.palette.action.selectedOpacity),
           },
-        },
+        }),
         label: {
           fontSize: "14px",
         },

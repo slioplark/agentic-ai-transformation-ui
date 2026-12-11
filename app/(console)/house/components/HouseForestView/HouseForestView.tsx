@@ -2,7 +2,7 @@ import { useForestViews } from "@(control)/components/ForestView/useForestViews"
 import type { Insight } from "@(control)/house/data/house.mock"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import RankBar from "@app/components/RankBar/RankBar"
-import { Stack } from "@mui/material"
+import { Box, Stack } from "@mui/material"
 import Skeleton from "@mui/material/Skeleton"
 import Typography from "@mui/material/Typography"
 import { targetRankBars } from "@(control)/house/data/target-rank-bars"
@@ -19,11 +19,11 @@ export default function HouseForestView({ insight }: { insight: Insight }) {
       <Typography variant="h5">Forest View</Typography>
       <Stack gap={1}>
         {isLoading ? (
-          <>
-            <Skeleton />
-            <Skeleton />
-            <Skeleton />
-          </>
+          <Box>
+            <Skeleton height={32} />
+            <Skeleton height={32} />
+            <Skeleton height={32} />
+          </Box>
         ) : !error && forestView?.currentRankCounts ? (
           <>
             {rankBars.map(({ year, ranks }) => (

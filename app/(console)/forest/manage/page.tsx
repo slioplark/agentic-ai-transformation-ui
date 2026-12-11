@@ -11,6 +11,7 @@ import EditIcon from "@mui/icons-material/Edit"
 import ForestIcon from "@mui/icons-material/Forest"
 import NatureIcon from "@mui/icons-material/Nature"
 import PolylineIcon from "@mui/icons-material/Polyline"
+import Box from "@mui/material/Box"
 import IconButton from "@mui/material/IconButton"
 import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
@@ -22,6 +23,7 @@ import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView"
 import { TreeItem } from "@mui/x-tree-view/TreeItem"
 import { useState } from "react"
 import ForestNodeFormDialog, { type ForestNodeForm } from "./ForestNodeFormDialog"
+import ForestProjectList, { type ForestProjectView } from "./ForestProjectList"
 
 const childTypes: Record<string, string> = { INSIGHT: "GROVE", GROVE: "TRUNK", TRUNK: "BRANCH" }
 const nodeIcons: Record<string, typeof AccountTreeOutlinedIcon> = {
@@ -32,9 +34,11 @@ const nodeIcons: Record<string, typeof AccountTreeOutlinedIcon> = {
 
 export default function ForestManagePage() {
   const [form, setForm] = useState<ForestNodeForm | null>(null)
-  const [expandedItems, setExpandedItems] = useState<string[]>([])
+  const [projectView, setProjectView] = useState<ForestProjectView>("linked")
+  const [expandedItems, setExpandedItems] = useState<Record<string, string[]>>({})
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedInsightId, setSelectedInsightId] = useState(insights[0].id)
-  const { data: nodes, isLoading } = useForestNodes()
+  const { data: nodes, error: nodesError, isLoading } = useForestNodes()
 
   const children = new Map<string | null, ForestNode[]>()
   for (const node of nodes ?? []) {
@@ -123,62 +127,98 @@ export default function ForestManagePage() {
     (node) => node.node_type === "INSIGHT" && node.name === selectedInsight?.name,
   )
   const groves = root ? (children.get(root.node_id) ?? []).filter((node) => node.node_type === "GROVE") : []
+  const selectedExpandedItems = expandedItems[selectedInsightId] ?? groves.map((grove) => grove.node_id)
 
   return (
     <>
       <PageHeader backLink={{ href: "/forest" }}>Forest View 管理</PageHeader>
-      <PaperCard>
-        <Stack gap={2}>
-          <Tabs
-            sx={{ flex: 1, minWidth: 0 }}
-            value={selectedInsightId}
-            variant="scrollable"
-            onChange={(_, insightId: string) => setSelectedInsightId(insightId)}
-            scrollButtons="auto"
-          >
-            {insights.map((insight) => (
-              <Tab
-                key={insight.id}
-                label={insight.name}
-                value={insight.id}
-              />
-            ))}
-          </Tabs>
-          {isLoading && !nodes ? (
-            <Stack>
-              {Array.from({ length: 5 }).map((_, index) => (
-                <Skeleton
-                  key={index}
-                  height={40}
-                />
-              ))}
-            </Stack>
-          ) : root && groves.length ? (
-            <SimpleTreeView
-              key={root.node_id}
-              expandedItems={expandedItems}
-              expansionTrigger="iconContainer"
-              onExpandedItemsChange={(_, ids) => setExpandedItems(ids)}
-            >
-              {groves.map(renderNode)}
-            </SimpleTreeView>
-          ) : (
-            <Typography
-              mx="auto"
-              color="text.secondary"
-            >
-              目前沒有可顯示的資料
-            </Typography>
-          )}
-        </Stack>
-      </PaperCard>
+      <Stack gap={2}>
+        <Tabs
+          sx={{ flex: 1, minWidth: 0 }}
+          value={selectedInsightId}
+          variant="scrollable"
+          onChange={(_, insightId: string) => {
+            setSelectedInsightId(insightId)
+            setSelectedNodeId(null)
+          }}
+          scrollButtons="auto"
+        >
+          {insights.map((insight) => (
+            <Tab
+              key={insight.id}
+              label={insight.name}
+              value={insight.id}
+            />
+          ))}
+        </Tabs>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 2fr)" },
+            gap: 2,
+          }}
+        >
+          <PaperCard>
+            <Typography variant="h6">節點管理</Typography>
+            {isLoading && !nodes ? (
+              <Stack>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Skeleton
+                    key={index}
+                    height={40}
+                  />
+                ))}
+              </Stack>
+            ) : root && groves.length ? (
+              <SimpleTreeView
+                key={root.node_id}
+                selectedItems={projectView === "linked" ? selectedNodeId : null}
+                expandedItems={selectedExpandedItems}
+                onSelectedItemsChange={(_, nodeId) => {
+                  setSelectedNodeId(nodeId)
+                  setProjectView("linked")
+                }}
+                onExpandedItemsChange={(_, ids) =>
+                  setExpandedItems((current) => ({ ...current, [selectedInsightId]: ids }))
+                }
+              >
+                {groves.map(renderNode)}
+              </SimpleTreeView>
+            ) : nodes && !nodesError ? (
+              <Typography
+                mx="auto"
+                color="text.secondary"
+              >
+                目前沒有可顯示的資料
+              </Typography>
+            ) : null}
+          </PaperCard>
+          <ForestProjectList
+            view={projectView}
+            nodes={nodes}
+            rootId={root?.node_id ?? null}
+            nodesError={nodesError}
+            nodesLoading={isLoading}
+            onViewChange={(view) => {
+              setSelectedNodeId(null)
+              setProjectView(view)
+            }}
+            selectedNodeId={selectedNodeId}
+          />
+        </Box>
+      </Stack>
       {form ? (
         <ForestNodeFormDialog
           form={form}
           onClose={() => setForm(null)}
           onSaved={() => {
             if (form.mode === "create" && form.parent.node_type !== "INSIGHT") {
-              setExpandedItems((current) => [...new Set([...current, form.parent.node_id])])
+              setExpandedItems((current) => ({
+                ...current,
+                [selectedInsightId]: [
+                  ...new Set([...(current[selectedInsightId] ?? selectedExpandedItems), form.parent.node_id]),
+                ],
+              }))
             }
             setForm(null)
           }}

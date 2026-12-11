@@ -92,7 +92,6 @@ export default function ForestProjectFormDialog({
   return (
     <Dialog
       open
-      fullWidth
       scroll="paper"
       maxWidth="lg"
       onClose={onClose}
@@ -108,39 +107,45 @@ export default function ForestProjectFormDialog({
             sx={{ flex: 1, minWidth: 0 }}
             gap={1}
           >
-            <Breadcrumbs
-              color="success"
-              separator="›"
-            >
-              <Typography
-                variant="h6"
-                component="span"
+            {insightLabel || breadcrumb.grove || breadcrumb.trunk || breadcrumb.branch ? (
+              <Breadcrumbs
+                color="success"
+                separator="›"
               >
-                {insightLabel}
-              </Typography>
-              <Typography
-                variant="h6"
-                component="span"
-              >
-                {breadcrumb.grove}
-              </Typography>
-              {breadcrumb.trunk ? (
-                <Typography
-                  variant="h6"
-                  component="span"
-                >
-                  {breadcrumb.trunk}
-                </Typography>
-              ) : null}
-              {breadcrumb.branch ? (
-                <Typography
-                  variant="h6"
-                  component="span"
-                >
-                  {breadcrumb.branch}
-                </Typography>
-              ) : null}
-            </Breadcrumbs>
+                {insightLabel ? (
+                  <Typography
+                    variant="h6"
+                    component="span"
+                  >
+                    {insightLabel}
+                  </Typography>
+                ) : null}
+                {breadcrumb.grove ? (
+                  <Typography
+                    variant="h6"
+                    component="span"
+                  >
+                    {breadcrumb.grove}
+                  </Typography>
+                ) : null}
+                {breadcrumb.trunk ? (
+                  <Typography
+                    variant="h6"
+                    component="span"
+                  >
+                    {breadcrumb.trunk}
+                  </Typography>
+                ) : null}
+                {breadcrumb.branch ? (
+                  <Typography
+                    variant="h6"
+                    component="span"
+                  >
+                    {breadcrumb.branch}
+                  </Typography>
+                ) : null}
+              </Breadcrumbs>
+            ) : null}
             <Stack
               gap={1}
               flexWrap="wrap"

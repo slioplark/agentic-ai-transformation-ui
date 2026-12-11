@@ -30,10 +30,11 @@ export default function LoginForm() {
   const { isMutating, trigger } = useSignIn()
 
   async function handleSignIn({ username, password }: LoginFormValues) {
+    if (isMutating) return
     try {
       const response = await trigger({ username, password })
-      const user = setSessionUser(response.user)
-      await mutate(sessionCacheKey, user, { revalidate: false })
+      const sessionUser = setSessionUser(response.user, response.session_token)
+      await mutate(sessionCacheKey, sessionUser, { revalidate: false })
       router.replace("/")
     } catch {
       // AppProviders reports failed sign-in attempts.
@@ -78,24 +79,23 @@ export default function LoginForm() {
   ]
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit(handleSignIn)}
+    <Stack
+      gap={2}
+      component="form"
     >
-      <Stack gap={2}>
-        <FormFields
-          control={control}
-          configs={configs}
-        />
-        <Button
-          type="submit"
-          variant="contained"
-          disabled={isMutating}
-          sx={{ height: "56px", mt: 2 }}
-        >
-          {isMutating ? "登入中…" : "登入"}
-        </Button>
-      </Stack>
-    </form>
+      <FormFields
+        control={control}
+        configs={configs}
+      />
+      <Button
+        sx={{ height: "56px", mt: 2 }}
+        type="submit"
+        variant="contained"
+        loading={isMutating}
+        onClick={handleSubmit(handleSignIn)}
+      >
+        登入
+      </Button>
+    </Stack>
   )
 }

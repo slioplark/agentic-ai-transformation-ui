@@ -1,3 +1,5 @@
+import { getSessionToken } from "@lib/session-storage"
+
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, "")
 
 export class ApiError extends Error {
@@ -29,14 +31,14 @@ function getResponseErrorMessage(data: unknown, fallback: string): string {
 }
 
 async function request<T>(path: string, method: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+  const headers = new Headers(options.headers)
+  const sessionToken = getSessionToken()
+  if (sessionToken) headers.set("Authorization", `Bearer ${sessionToken}`)
+  if (body !== undefined) headers.set("Content-Type", "application/json")
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     method,
-    headers: {
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      ...options.headers,
-    },
+    headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
 

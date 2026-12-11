@@ -1,6 +1,7 @@
 "use client"
 
 import type { User } from "@lib/api/auth"
+import { useSignOut } from "@lib/hooks/use-sign-out"
 import { clearSessionUser, sessionCacheKey } from "@lib/session-storage"
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined"
 import Avatar from "@mui/material/Avatar"
@@ -13,23 +14,33 @@ import { useState } from "react"
 import { useSWRConfig } from "swr"
 import styles from "./AppShell.module.css"
 
-function getChineseName(name: string, fallback: string) {
-  const chineseName = name.split(/[-–—]/).at(-1)?.trim()
-  return chineseName || name.trim() || fallback
+function splitUserName(name: string) {
+  const separatorIndex = name.search(/[-–—](?!.*[-–—])/)
+
+  return {
+    englishName: separatorIndex === -1 ? "" : name.slice(0, separatorIndex).trim(),
+    chineseName: name.slice(separatorIndex + 1).trim(),
+  }
 }
 
 export default function AccountMenu({ user }: { user: User }) {
   const router = useRouter()
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   const { mutate } = useSWRConfig()
+  const { trigger: signOut, isMutating } = useSignOut()
 
-  const displayName = getChineseName(user.name, user.user_id)
+  const userProfile = { ...user, ...splitUserName(user.name ?? "") }
 
-  async function handleSignOut() {
-    clearSessionUser()
+  function handleSignOut() {
+    if (isMutating) return
+
+    void signOut().catch(() => undefined)
+    void mutate(sessionCacheKey, null, { revalidate: false })
+
     setMenuAnchor(null)
-    await mutate(sessionCacheKey, null, { revalidate: false })
-    router.replace("/login")
+    clearSessionUser()
+
+    router.replace("/")
   }
 
   return (
@@ -47,7 +58,7 @@ export default function AccountMenu({ user }: { user: User }) {
           }),
         ]}
       >
-        {displayName.slice(0, 1)}
+        <span>{userProfile.chineseName.slice(0, 1)}</span>
       </Avatar>
       <Menu
         open={Boolean(menuAnchor)}
@@ -69,11 +80,11 @@ export default function AccountMenu({ user }: { user: User }) {
               }),
             ]}
           >
-            {displayName.slice(0, 1)}
+            <span>{userProfile.chineseName.slice(0, 1)}</span>
           </Avatar>
           <ListItemText
-            primary={displayName}
-            secondary={user.user_id}
+            primary={userProfile.chineseName}
+            secondary={userProfile.user_id}
           />
         </MenuItem>
         <MenuItem onClick={handleSignOut}>

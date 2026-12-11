@@ -178,7 +178,6 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
   return (
     <Dialog
       open
-      fullWidth
       onClose={() => !isMutating && onClose()}
     >
       <DialogTitle>
@@ -208,10 +207,10 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
             <Button
               type="submit"
               variant="contained"
-              disabled={isMutating}
+              loading={isMutating}
               onClick={handleSubmit(handleSave)}
             >
-              {isMutating ? "儲存中…" : "儲存"}
+              儲存
             </Button>
           </Stack>
         </Stack>
