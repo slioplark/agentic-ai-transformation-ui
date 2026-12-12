@@ -146,7 +146,7 @@ export default function ForestManagePage() {
           {insights.map((insight) => (
             <Tab
               key={insight.id}
-              label={insight.name}
+              label={`${insight.name} Insight`}
               value={insight.id}
             />
           ))}
