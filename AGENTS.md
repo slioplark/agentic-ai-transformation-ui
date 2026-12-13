@@ -42,7 +42,9 @@ Organize pages around meaningful visual or behavioral regions. Extract or reuse 
 
 When designing forms, start with the shared `app/components/FormFields/FormFields.tsx` and reuse it where it fits the form's needs. Use the submit button's `onClick` to validate and submit rather than the form's `onSubmit`; preserve appropriate keyboard interaction and prevent duplicate submissions.
 
-Use semantic HTML and accessible names, keyboard interaction, visible states, and focus behavior. Build responsive layouts from the intended hierarchy and existing breakpoints. Preserve existing app behavior and data contracts unless the request explicitly changes them.
+Use semantic HTML and accessible names, keyboard interaction, visible states, and focus behavior. Preserve existing app behavior and data contracts unless the request explicitly changes them.
+
+Build responsive layouts from the intended hierarchy with desktop styles as the default. Use `max-width` media queries to adapt to narrower screens, using the established breakpoints of `1024px`, `768px`, and `425px` only where the layout needs to change. Do not use `min-width` media queries or introduce other breakpoint values unless the user explicitly requests them. This rule applies to viewport media queries; sizing declarations such as `min-width: 0` remain appropriate when needed for layout.
 
 Do not introduce `aria-label` or `aria-labelledby` automatically. Use either attribute only when the user explicitly requests it; do not add them as proactive accessibility annotations or propagate them to similar elements.
 

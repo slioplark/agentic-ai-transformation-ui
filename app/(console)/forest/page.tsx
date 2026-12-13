@@ -66,7 +66,7 @@ const forestviewInsights = [
   { id: "planning", name: "Planning" },
   { id: "customer", name: "Customer" },
   { id: "td", name: "TD" },
-  { id: "ops", name: "Operations" },
+  { id: "operations", name: "Operations" },
   { id: "biz", name: "Biz Support" },
 ]
 

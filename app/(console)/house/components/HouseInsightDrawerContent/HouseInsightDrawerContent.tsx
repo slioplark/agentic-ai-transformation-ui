@@ -15,23 +15,23 @@ import Typography from "@mui/material/Typography"
 export default function HouseInsightDrawerContent({
   insight,
   domainHub,
-  onProject,
   navigation,
+  onProject,
 }: {
   insight: Insight
   domainHub: DomainHub
-  onProject: (projectId: string) => void
   navigation: DrawerNavigation
+  onProject: (projectId: string) => void
 }) {
-  const project = projects.find((item) => item.id === (insight.id === "ops" ? "operations" : insight.id))
+  const project = projects.find((item) => item.id === insight.id)
 
   return (
     <>
       <HouseOverviewDrawerContent
         insight={insight}
         domainHub={domainHub}
-        onProject={onProject}
         navigation={navigation}
+        onProject={onProject}
       />
       <PaperCard>
         <Typography variant="h5">專案與 D-gate</Typography>

@@ -3,7 +3,6 @@
 import { useAuth } from "@lib/hooks/use-auth"
 import type { SvgIconComponent } from "@mui/icons-material"
 // import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined"
-// import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined"
 // import GridViewOutlinedIcon from "@mui/icons-material/GridViewOutlined"
 // import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined"
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined"
@@ -22,7 +21,6 @@ type NavItem = { label: string; href: string; icon: SvgIconComponent; adminOnly?
 const navItems: readonly NavItem[] = [
   { label: "成效總覽", href: "/", icon: LeaderboardIcon },
   { label: "房子進度圖", href: "/house", icon: HomeOutlinedIcon },
-  // { label: "負責人填報", href: "/updates", icon: EditNoteOutlinedIcon },
   // { label: "Domain Hubs", href: "/hubs", icon: GridViewOutlinedIcon },
   // { label: "專案與 D-gate", href: "/milestones", icon: AccountTreeOutlinedIcon },
   // { label: "公民開發與治理", href: "/learn", icon: HistoryOutlinedIcon },

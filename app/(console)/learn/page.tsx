@@ -4,7 +4,7 @@ import PageHeader from "@(control)/components/PageHeader"
 import { projects } from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
@@ -611,7 +611,7 @@ export default function LearnPage() {
         contentKey={contentKey}
       >
         {drawer ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer}
             onProject={push}
             navigation={navigation}

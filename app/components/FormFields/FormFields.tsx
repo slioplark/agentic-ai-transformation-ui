@@ -1,5 +1,6 @@
 "use client"
 
+import Checkbox from "@app/components/Checkbox/Checkbox"
 import DatePicker from "@app/components/DatePicker/DatePicker"
 import SelectField, { type SelectFieldOption } from "@app/components/SelectField/SelectField"
 import TextField from "@app/components/TextField/TextField"
@@ -27,7 +28,7 @@ export type FieldConfig<T extends FieldValues> = TextFieldConfig & {
   rules?: Omit<RegisterOptions<T, FieldPath<T>>, "disabled" | "valueAsDate" | "valueAsNumber" | "setValueAs">
 } & (
     | { type: "text"; multiline?: boolean; minRows?: number }
-    | { type: "password" | "date" | "number" }
+    | { type: "password" | "date" | "number" | "checkbox" }
     | { type: "select"; options: readonly SelectFieldOption[] }
   )
 
@@ -110,6 +111,10 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
               }}
             />
           )
+        }
+
+        if (config.type === "checkbox") {
+          return <Checkbox {...input} />
         }
 
         return (

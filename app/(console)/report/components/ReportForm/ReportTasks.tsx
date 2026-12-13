@@ -1,0 +1,74 @@
+import FormFields from "@app/components/FormFields/FormFields"
+import PaperCard from "@app/components/PaperCard/PaperCard"
+import CloseIcon from "@mui/icons-material/Close"
+import Button from "@mui/material/Button"
+import IconButton from "@mui/material/IconButton"
+import Stack from "@mui/material/Stack"
+import Typography from "@mui/material/Typography"
+import { useFieldArray, type Control } from "react-hook-form"
+import { taskConfigs } from "./report-common-config"
+import type { ReportFormValues } from "../../report-form.types"
+
+export default function ReportTasks({ control }: { control: Control<ReportFormValues> }) {
+  const { fields, append, remove } = useFieldArray({ name: "tasks", control })
+
+  return (
+    <PaperCard>
+      <Stack
+        gap={1}
+        flexWrap="wrap"
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+      >
+        <Typography variant="h5">03 · 待辦事項</Typography>
+        <Button
+          type="button"
+          onClick={() => append({ due: "", note: "", title: "", status: "todo", assignee: "" })}
+        >
+          ＋ 新增待辦
+        </Button>
+      </Stack>
+      <Typography
+        color="text.secondary"
+        variant="body2"
+      >
+        待辦可獨立追蹤，但完成待辦不會自動增加 D-gate 進度。
+      </Typography>
+      {fields.length === 0 ? (
+        <Typography
+          color="text.secondary"
+          variant="body2"
+        >
+          尚未新增待辦。
+        </Typography>
+      ) : null}
+      {fields.map((task, index) => (
+        <Stack
+          key={task.id}
+          gap={2}
+        >
+          <Stack
+            gap={1}
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+          >
+            <Typography variant="h6">待辦 {index + 1}</Typography>
+            <IconButton
+              type="button"
+              title={`移除待辦 ${index + 1}`}
+              onClick={() => remove(index)}
+            >
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+          <FormFields
+            control={control}
+            configs={taskConfigs(index)}
+          />
+        </Stack>
+      ))}
+    </PaperCard>
+  )
+}

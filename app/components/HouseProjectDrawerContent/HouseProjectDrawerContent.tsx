@@ -13,8 +13,12 @@ import {
   snapshot,
   type ProjectData,
 } from "@(control)/data/projects/projects.mock"
+import ReportLink from "@(control)/report/components/ReportLink"
 import DeploymentStages from "@app/components/DeploymentStages/DeploymentStages"
-import DrawerHeaderActions, { type DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
+import DrawerHeaderActions, {
+  DrawerBackButton,
+  type DrawerNavigation,
+} from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
@@ -30,7 +34,7 @@ import TableHead from "@mui/material/TableHead"
 import TableRow from "@mui/material/TableRow"
 import Typography from "@mui/material/Typography"
 import type { ReactNode } from "react"
-import styles from "./ProjectDrawerContent.module.css"
+import styles from "./HouseProjectDrawerContent.module.css"
 
 const criteria = [
   "範疇、目標、owner 與原訂時程簽核",
@@ -62,7 +66,7 @@ export function DeploymentProgress({ project }: { project: ProjectData }) {
   ) : null
 }
 
-export default function ProjectDrawerContent({
+export default function HouseProjectDrawerContent({
   navigation,
   onProject,
   projectId,
@@ -91,47 +95,56 @@ export default function ProjectDrawerContent({
   return (
     <>
       <Stack
-        gap={2}
+        gap={1}
         direction="row"
-        alignItems="flex-start"
+        alignItems="center"
         justifyContent="space-between"
       >
         <Stack
-          gap={0.5}
-          alignItems="flex-start"
+          gap={1}
+          direction="row"
+          alignItems="center"
         >
+          <DrawerBackButton onBack={navigation.onBack} />
           <Typography
             color="secondary.main"
-            variant="caption"
+            variant="body2"
           >
             {project.area} / {project.id.toUpperCase()}
           </Typography>
-          <Stack
-            gap={0.5}
-            flexWrap="wrap"
-            direction="row"
-            alignItems="center"
-          >
-            <Typography variant="h4">{project.name}</Typography>
-            <StatusChip
-              label={labels[status]}
-              color={status}
-            />
-          </Stack>
-          <Typography
-            color="text.secondary"
-            variant="body2"
-          >
-            {project.project}
-          </Typography>
-          {daysBetween(project.updated, snapshot) > 7 ? (
-            <Chip
-              size="small"
-              label="資料待更新"
-            />
-          ) : null}
         </Stack>
-        <DrawerHeaderActions {...navigation} />
+        <DrawerHeaderActions onClose={navigation.onClose}>
+          <ReportLink projectId={project.id} />
+        </DrawerHeaderActions>
+      </Stack>
+      <Stack
+        gap={0.5}
+        alignItems="flex-start"
+      >
+        <Stack
+          gap={0.5}
+          flexWrap="wrap"
+          direction="row"
+          alignItems="center"
+        >
+          <Typography variant="h4">{project.name}</Typography>
+          <StatusChip
+            label={labels[status]}
+            color={status}
+          />
+        </Stack>
+        <Typography
+          color="text.secondary"
+          variant="body2"
+        >
+          {project.project}
+        </Typography>
+        {daysBetween(project.updated, snapshot) > 7 ? (
+          <Chip
+            size="small"
+            label="資料待更新"
+          />
+        ) : null}
       </Stack>
       {summary ?? (
         <Box className={styles.summary}>

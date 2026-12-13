@@ -5,7 +5,7 @@ import HouseDrawerCard from "@(control)/house/components/HouseDrawerCard/HouseDr
 import DeploymentStages, { completedStages, stageLabels } from "@app/components/DeploymentStages/DeploymentStages"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import Box from "@mui/material/Box"
 import Collapse from "@mui/material/Collapse"
@@ -120,7 +120,7 @@ export default function HouseAiInfra() {
         contentKey={contentKey}
       >
         {drawer?.type === "project" ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer.projectId}
             onProject={pushProject}
             navigation={navigation}

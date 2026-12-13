@@ -22,7 +22,7 @@ export default function HouseTopTasks({
   insight: Insight
   onProject: (projectId: string) => void
 }) {
-  const project = projects.find((item) => item.id === (insight.id === "ops" ? "operations" : insight.id))
+  const project = projects.find((item) => item.id === insight.id)
 
   return (
     <PaperCard>

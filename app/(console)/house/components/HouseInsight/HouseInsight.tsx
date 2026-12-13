@@ -4,7 +4,7 @@ import { useForestViews } from "@(control)/components/ForestView/useForestViews"
 import { domainHubs, type DomainHub, type Insight } from "@(control)/house/data/house.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import RankBarCompact from "@app/components/RankBar/RankBarCompact"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import TextButton from "@app/components/TextButton/TextButton"
@@ -179,7 +179,7 @@ export default function HouseInsight({ insights }: { insights: Insight[] }) {
           />
         ) : null}
         {drawer?.type === "project" ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer.projectId}
             navigation={navigation}
             onProject={pushProject}

@@ -4,7 +4,7 @@ import HouseDrawerCard from "@(control)/house/components/HouseDrawerCard/HouseDr
 import { insights, type DomainHub, type DomainHubAsset, type Insight } from "@(control)/house/data/house.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import TextButton from "@app/components/TextButton/TextButton"
 import { Stack } from "@mui/material"
 import Box from "@mui/material/Box"
@@ -220,7 +220,7 @@ export default function HouseDomainHubs({ domainHubs }: { domainHubs: DomainHub[
           />
         ) : null}
         {drawer?.type === "project" ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer.projectId}
             onProject={pushProject}
             navigation={navigation}

@@ -10,7 +10,7 @@ import {
 } from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import Typography from "@mui/material/Typography"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useMemo, useState } from "react"
@@ -97,7 +97,7 @@ function MilestonesPageContent() {
         contentKey={contentKey}
       >
         {drawer ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer}
             onProject={push}
             navigation={navigation}

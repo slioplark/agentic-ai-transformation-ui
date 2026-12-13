@@ -16,7 +16,7 @@ export type Insight = {
 
 export const insights: Insight[] = [
   {
-    id: "ops",
+    id: "operations",
     name: "Operations",
     chineseName: "製造運營",
     benefit: "提升製造效率、品質及營運韌性",
@@ -88,7 +88,7 @@ export type DomainHubAsset = "data" | "knowledge" | "agents" | "process" | "rule
 
 export const domainHubs: DomainHub[] = [
   {
-    id: "ops",
+    id: "operations",
     name: "Operations",
     data: [8, 4, 3],
     knowledge: [8, 5, 3, 2, 2],

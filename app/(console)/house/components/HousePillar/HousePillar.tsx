@@ -11,7 +11,7 @@ import {
 import HouseDrawerCard from "@(control)/house/components/HouseDrawerCard/HouseDrawerCard"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
 import Diversity3Icon from "@mui/icons-material/Diversity3"
 import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined"
@@ -115,7 +115,7 @@ export default function HousePillar({ kind }: { kind: keyof typeof pillars }) {
         contentKey={contentKey}
       >
         {drawer ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer}
             onProject={push}
             navigation={navigation}

@@ -4,7 +4,7 @@ import PageHeader from "@(control)/components/PageHeader"
 import type { ProjectData } from "@(control)/data/projects/projects.mock"
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
-import ProjectDrawerContent from "@app/components/ProjectDrawerContent/ProjectDrawerContent"
+import HouseProjectDrawerContent from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerContent"
 import { useRouter } from "next/navigation"
 import OverMilestones from "./components/OverMilestones/OverMilestones"
 import OverviewBlocker from "./components/OverviewBlocker/OverviewBlocker"
@@ -80,7 +80,7 @@ export default function HomePage() {
           />
         ) : null}
         {drawer?.type === "project" ? (
-          <ProjectDrawerContent
+          <HouseProjectDrawerContent
             projectId={drawer.projectId}
             onProject={pushProject}
             navigation={navigation}
