@@ -43,6 +43,7 @@ export default function HouseOverviewDrawerContent({
         >
           <DrawerBackButton onBack={navigation.onBack} />
           <Typography
+            sx={{ mx: "5px" }}
             color="secondary.main"
             variant="body2"
           >
@@ -53,7 +54,10 @@ export default function HouseOverviewDrawerContent({
           <ReportLink projectId={insight.id} />
         </DrawerHeaderActions>
       </Stack>
-      <Stack gap={0.5}>
+      <Stack
+        sx={{ mx: "5px" }}
+        gap={0.5}
+      >
         <Typography variant="h4">
           {insight.name} {insight.chineseName}
         </Typography>

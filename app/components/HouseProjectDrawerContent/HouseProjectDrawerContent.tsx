@@ -107,6 +107,7 @@ export default function HouseProjectDrawerContent({
         >
           <DrawerBackButton onBack={navigation.onBack} />
           <Typography
+            sx={{ mx: "5px" }}
             color="secondary.main"
             variant="body2"
           >
@@ -118,6 +119,7 @@ export default function HouseProjectDrawerContent({
         </DrawerHeaderActions>
       </Stack>
       <Stack
+        sx={{ mx: "5px" }}
         gap={0.5}
         alignItems="flex-start"
       >
