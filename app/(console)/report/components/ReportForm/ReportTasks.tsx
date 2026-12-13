@@ -1,13 +1,14 @@
 import FormFields from "@app/components/FormFields/FormFields"
 import PaperCard from "@app/components/PaperCard/PaperCard"
+import TextBadge from "@app/components/TextBadge/TextBadge"
 import CloseIcon from "@mui/icons-material/Close"
 import Button from "@mui/material/Button"
 import IconButton from "@mui/material/IconButton"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import { useFieldArray, type Control } from "react-hook-form"
-import { taskConfigs } from "./report-common-config"
 import type { ReportFormValues } from "../../report-form.types"
+import { taskConfigs } from "./report-common-config"
 
 export default function ReportTasks({ control }: { control: Control<ReportFormValues> }) {
   const { fields, append, remove } = useFieldArray({ name: "tasks", control })
@@ -54,10 +55,20 @@ export default function ReportTasks({ control }: { control: Control<ReportFormVa
             alignItems="center"
             justifyContent="space-between"
           >
-            <Typography variant="h6">待辦 {index + 1}</Typography>
+            <Typography
+              lineHeight="34px"
+              variant="h6"
+            >
+              <TextBadge
+                sx={{ typography: "h6" }}
+                label={`待辦 ${index + 1}`}
+                color="primary"
+              />
+            </Typography>
             <IconButton
-              type="button"
+              size="small"
               title={`移除待辦 ${index + 1}`}
+              color="error"
               onClick={() => remove(index)}
             >
               <CloseIcon />
