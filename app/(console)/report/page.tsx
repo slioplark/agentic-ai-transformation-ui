@@ -12,8 +12,8 @@ import Typography from "@mui/material/Typography"
 import Link from "next/link"
 import { redirect, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
-import { getReportProject } from "./report-data"
 import ReportForm from "./components/ReportForm/ReportForm"
+import { getReportProject } from "./report-data"
 
 function ReportPageContent() {
   const searchParams = useSearchParams()
@@ -41,7 +41,7 @@ function ReportPageContent() {
           </Tooltip>
           <Typography variant="body2">負責人填報</Typography>
           <TextBadge
-            sx={{ typography: "body2" }}
+            size="large"
             color="primary"
             label={project.area}
           />

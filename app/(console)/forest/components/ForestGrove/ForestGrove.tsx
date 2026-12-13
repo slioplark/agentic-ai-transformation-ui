@@ -58,6 +58,7 @@ export default function ForestGrove({
     >
       {trunk.node.name ? (
         <TextBadge
+          size="small"
           label={trunk.node.name}
           color="primary"
           variant="outlined"
@@ -117,6 +118,7 @@ export default function ForestGrove({
         </Typography>
         {grove.node.dept ? (
           <TextBadge
+            size="small"
             label={grove.node.dept}
             color="primary"
           />

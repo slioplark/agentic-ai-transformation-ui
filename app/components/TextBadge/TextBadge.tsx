@@ -4,6 +4,7 @@ import { styled } from "@mui/material/styles"
 import type { ComponentType } from "react"
 
 type TextBadgeProps = Omit<TypographyProps<"span">, "children" | "color" | "variant"> & {
+  size?: "small" | "medium" | "large"
   label: string
   color?: Exclude<ChipProps["color"], "default" | undefined>
   variant?: ChipProps["variant"]
@@ -12,14 +13,20 @@ type TextBadgeProps = Omit<TypographyProps<"span">, "children" | "color" | "vari
 const TypographyWithoutVariant = Typography as unknown as ComponentType<Omit<TypographyProps<"span">, "variant">>
 
 const StyledTypography = styled(TypographyWithoutVariant, {
-  shouldForwardProp: (prop) => prop !== "color" && prop !== "variant",
-})<Pick<TextBadgeProps, "color" | "variant"> & { component?: "span" }>(
-  ({ theme, color, variant }) => {
+  shouldForwardProp: (prop) => prop !== "size" && prop !== "color" && prop !== "variant",
+})<Pick<TextBadgeProps, "size" | "color" | "variant"> & { component?: "span" }>(
+  ({ size = "medium", theme, color, variant }) => {
+    const sizeStyles = {
+      small: { fontSize: "10px" },
+      large: theme.typography.h6,
+      medium: theme.typography.body2,
+    }
+
     const sharedStyles = {
-      width: 'fit-content',
+      width: "fit-content",
       padding: "0 4px",
       borderRadius: "4px",
-      fontSize: "10px",
+      ...sizeStyles[size],
     }
 
     if (!color) {
@@ -40,10 +47,11 @@ const StyledTypography = styled(TypographyWithoutVariant, {
   },
 )
 
-export default function TextBadge({ label, color, variant = "filled", ...props }: TextBadgeProps) {
+export default function TextBadge({ size, label, color, variant = "filled", ...props }: TextBadgeProps) {
   return (
     <StyledTypography
       {...props}
+      size={size}
       color={color}
       variant={variant}
       component="span"

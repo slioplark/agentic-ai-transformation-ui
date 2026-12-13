@@ -60,7 +60,7 @@ export default function ReportTasks({ control }: { control: Control<ReportFormVa
               variant="h6"
             >
               <TextBadge
-                sx={{ typography: "h6" }}
+                size="large"
                 label={`待辦 ${index + 1}`}
                 color="primary"
               />
