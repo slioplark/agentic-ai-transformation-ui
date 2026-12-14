@@ -34,7 +34,6 @@ export default function ReportMilestones({ control, milestones }: ReportMileston
               <Typography variant="h6">
                 <TextBadge
                   sx={{ mr: 1 }}
-                  size="large"
                   label={code}
                   color="primary"
                 />

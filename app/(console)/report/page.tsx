@@ -41,7 +41,6 @@ function ReportPageContent() {
           </Tooltip>
           <Typography variant="body2">負責人填報</Typography>
           <TextBadge
-            size="large"
             color="primary"
             label={project.area}
           />
