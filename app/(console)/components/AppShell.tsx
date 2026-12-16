@@ -29,7 +29,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     pathname === "/accounts" ||
     pathname.startsWith("/accounts/") ||
     pathname === "/forest/manage" ||
-    pathname.startsWith("/forest/manage/")
+    pathname.startsWith("/forest/manage/") ||
+    pathname === "/report" ||
+    pathname.startsWith("/report/")
 
   useEffect(() => {
     if (user === null && !isValidating) router.replace("/login")

@@ -41,7 +41,9 @@ export type FormFieldsProps<T extends FieldValues> = {
   configs: readonly FormRowConfig<T>[]
 }
 
-function FormField<T extends FieldValues>({ control, config }: { control: Control<T>; config: FieldConfig<T> }) {
+function FormField<T extends FieldValues>({ config, control }: { config: FieldConfig<T>; control: Control<T> }) {
+  const clearedValue = config.defaultValue === "" ? "" : null
+
   return (
     <Controller
       name={config.name}
@@ -51,7 +53,7 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
       }}
       control={control}
       disabled={config.disabled}
-      defaultValue={config.defaultValue ?? ("" as FieldPathValue<T, FieldPath<T>>)}
+      defaultValue={(config.defaultValue === undefined ? null : config.defaultValue) as FieldPathValue<T, FieldPath<T>>}
       render={({ field, fieldState }) => {
         const common = {
           name: field.name,
@@ -68,15 +70,16 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
               label={config.label}
               value={date}
               disabled={field.disabled}
-              onChange={(value) => field.onChange(value?.isValid() ? value.format("YYYY-MM-DD") : "")}
+              required={config.required}
               slotProps={{
                 textField: {
-                  onBlur: field.onBlur,
-                  inputRef: field.ref,
                   error: !!fieldState.error,
                   helperText: fieldState.error?.message ?? config.helperText,
+                  onBlur: field.onBlur,
+                  inputRef: field.ref,
                 },
               }}
+              onChange={(value) => field.onChange(value?.isValid() ? value.format("YYYY-MM-DD") : clearedValue)}
             />
           )
         }
@@ -84,11 +87,12 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
         const input = {
           ...common,
           value: field.value ?? "",
+          error: !!fieldState.error,
+          required: config.required,
+          helperText: fieldState.error?.message ?? config.helperText,
           onBlur: field.onBlur,
           onChange: field.onChange,
           inputRef: field.ref,
-          error: !!fieldState.error,
-          helperText: fieldState.error?.message ?? config.helperText,
         }
 
         if (config.type === "select") {
@@ -96,6 +100,7 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
             <SelectField
               {...input}
               options={config.options}
+              onChange={(event) => field.onChange(event.target.value === "" ? clearedValue : event.target.value)}
             />
           )
         }
@@ -107,7 +112,7 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
               type="number"
               onChange={(event) => {
                 const value = event.target.value
-                field.onChange(value === "" ? "" : Number(value))
+                field.onChange(value === "" ? clearedValue : Number(value))
               }}
             />
           )
@@ -123,6 +128,7 @@ function FormField<T extends FieldValues>({ control, config }: { control: Contro
             type={config.type}
             minRows={config.type === "text" ? config.minRows : undefined}
             multiline={config.type === "text" ? config.multiline : undefined}
+            onChange={(event) => field.onChange(event.target.value === "" ? clearedValue : event.target.value)}
           />
         )
       }}

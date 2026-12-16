@@ -28,9 +28,8 @@ export type ForestProjectView = "linked" | "unlinked" | "archived"
 type ForestProjectListProps = {
   view: ForestProjectView
   nodes: ForestNode[] | undefined
-  nodesError: unknown
-  nodesLoading: boolean
   rootId: string | null
+  nodesLoading: boolean
   selectedNodeId: string | null
   onViewChange: (view: ForestProjectView) => void
 }
@@ -60,13 +59,12 @@ function getDescendantIds(rootId: string | null, nodes: readonly ForestNode[]) {
 export default function ForestProjectList({
   view,
   nodes,
-  nodesError,
-  nodesLoading,
   rootId,
+  nodesLoading,
   selectedNodeId,
   onViewChange,
 }: ForestProjectListProps) {
-  const { data: projects, error, isLoading } = useForestProjects()
+  const { data: projects, isLoading } = useForestProjects()
   const [selectedProject, setSelectedProject] = useState<ForestProject | null>(null)
 
   let insightLabel = ""
@@ -87,8 +85,6 @@ export default function ForestProjectList({
 
   const scopeIds = getDescendantIds(selectedNodeId ?? rootId, nodes ?? [])
   const loading = (isLoading && !projects) || (view === "linked" && !nodes && nodesLoading)
-  const hasError = Boolean(error || (view === "linked" && nodesError))
-  const canShowResults = !loading && !hasError
   const filteredProjects = (projects ?? [])
     .filter((project) => {
       if (view === "archived") return !!project.is_archived
@@ -178,14 +174,16 @@ export default function ForestProjectList({
         alignItems="center"
         justifyContent="space-between"
       >
-        <Typography variant="h6">專案列表{canShowResults ? ` · ${filteredProjects.length} 筆` : ""}</Typography>
+        <Typography variant="h6">
+          Forest Projects{filteredProjects.length ? ` · ${filteredProjects.length}` : ""}
+        </Typography>
         <Stack
           gap={1}
           flexWrap="wrap"
           direction="row"
         >
           <Chip
-            label="有關聯"
+            label="已關聯"
             color="primary"
             variant={view === "linked" && !selectedNodeId ? "filled" : "outlined"}
             onClick={() => onViewChange("linked")}

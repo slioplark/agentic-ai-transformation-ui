@@ -10,7 +10,13 @@ import { useFieldArray, type Control } from "react-hook-form"
 import type { ReportFormValues } from "../../report-form.types"
 import { taskConfigs } from "./report-common-config"
 
-export default function ReportTasks({ control }: { control: Control<ReportFormValues> }) {
+export default function ReportTasks({
+  control,
+  isLoading,
+}: {
+  control: Control<ReportFormValues>
+  isLoading: boolean
+}) {
   const { fields, append, remove } = useFieldArray({ name: "tasks", control })
 
   return (
@@ -25,7 +31,8 @@ export default function ReportTasks({ control }: { control: Control<ReportFormVa
         <Typography variant="h5">03 · 待辦事項</Typography>
         <Button
           type="button"
-          onClick={() => append({ due: "", note: "", title: "", status: "todo", assignee: "" })}
+          disabled={isLoading}
+          onClick={() => append({ note: null, title: null, status: null, due_date: null, assignee: null })}
         >
           ＋ 新增待辦
         </Button>
@@ -36,7 +43,7 @@ export default function ReportTasks({ control }: { control: Control<ReportFormVa
       >
         待辦可獨立追蹤，但完成待辦不會自動增加 D-gate 進度。
       </Typography>
-      {fields.length === 0 ? (
+      {!isLoading && fields.length === 0 ? (
         <Typography
           color="text.secondary"
           variant="body2"
@@ -68,6 +75,7 @@ export default function ReportTasks({ control }: { control: Control<ReportFormVa
               size="small"
               title={`移除待辦 ${index + 1}`}
               color="error"
+              disabled={isLoading}
               onClick={() => remove(index)}
             >
               <CloseIcon />

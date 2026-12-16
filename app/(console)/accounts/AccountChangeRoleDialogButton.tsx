@@ -12,7 +12,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { roleLabels, type Account } from "./data/accounts"
 
-type RoleForm = { role: UserRole | "" }
+type RoleForm = { role: UserRole | null }
 
 type AccountChangeRoleDialogButtonProps = {
   account: Account
@@ -26,7 +26,7 @@ export default function AccountChangeRoleDialogButton({
   onSave,
 }: AccountChangeRoleDialogButtonProps) {
   const [open, setOpen] = useState(false)
-  const { control, handleSubmit, reset } = useForm<RoleForm>({ defaultValues: { role: "" } })
+  const { control, handleSubmit, reset } = useForm<RoleForm>({ defaultValues: { role: null } })
   const configs: FormRowConfig<RoleForm>[] = [
     {
       fields: [
@@ -43,7 +43,7 @@ export default function AccountChangeRoleDialogButton({
 
   const openDialog = () => {
     const currentRole = Object.keys(roleLabels).find((role) => role === account.role) as UserRole | undefined
-    reset({ role: currentRole ?? "" })
+    reset({ role: currentRole ?? null })
     setOpen(true)
   }
 

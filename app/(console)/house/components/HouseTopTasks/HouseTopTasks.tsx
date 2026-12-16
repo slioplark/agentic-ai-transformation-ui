@@ -22,7 +22,7 @@ export default function HouseTopTasks({
   insight: Insight
   onProject: (projectId: string) => void
 }) {
-  const project = projects.find((item) => item.id === insight.id)
+  const project = projects.find((item) => item.project_id === insight.id)
 
   return (
     <PaperCard>
@@ -81,7 +81,7 @@ export default function HouseTopTasks({
                 }
                 color={projectStatus(project)}
               />
-              <TextButton onClick={() => onProject(project.id)}>檢視明細 →</TextButton>
+              <TextButton onClick={() => onProject(project.project_id)}>檢視明細 →</TextButton>
             </Stack>
           </Stack>
         ) : null}

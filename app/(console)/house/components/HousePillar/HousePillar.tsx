@@ -34,22 +34,22 @@ const pillars = {
 
 export default function HousePillar({ kind }: { kind: keyof typeof pillars }) {
   const { drawer, contentKey, isOpen, navigation, open, push } = useDrawerStack<string>()
-  const project = projects.find((item) => item.id === kind)!
+  const project = projects.find((item) => item.project_id === kind)!
   const { icon: Icon, label, items } = pillars[kind]
   const actual = actualProgress(project)
   const planned = plannedProgress(project)
   const overdue = daysBetween(project.updated, snapshot)
-  const nextGate = project.milestones.find((gate) => !gate.done)
+  const nextGate = project.gates.find((gate) => !gate.is_done)
   const message =
     overdue > 7
       ? `資料逾期 ${overdue} 天`
       : project.issue === "依計畫進行"
         ? nextGate
-          ? `下一關 ${nextGate.name.split(" ·")[0]} · ${nextGate.baseline.slice(5).replace("-", "/")}`
+          ? `下一關 ${nextGate.gate_name.split(" ·")[0]} · ${nextGate.baseline_date.slice(5).replace("-", "/")}`
           : "已完成 D5"
         : project.issue
   const openProject = (selected: ProjectData) => {
-    open(selected.id)
+    open(selected.project_id)
   }
 
   return (

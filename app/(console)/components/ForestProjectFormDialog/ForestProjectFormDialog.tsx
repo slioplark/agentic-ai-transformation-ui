@@ -1,10 +1,10 @@
 import FormFields, { type FormRowConfig } from "@app/components/FormFields/FormFields"
-import StatusChip from "@app/components/StatusChip/StatusChip"
 import type { ForestProject } from "@lib/api/forest-projects"
 import type { ForestProjectBreadcrumb } from "@lib/types/forest-view"
 import CloseIcon from "@mui/icons-material/Close"
 import EditIcon from "@mui/icons-material/Edit"
 import SaveIcon from "@mui/icons-material/Save"
+import { Chip } from "@mui/material"
 import Breadcrumbs from "@mui/material/Breadcrumbs"
 import Dialog from "@mui/material/Dialog"
 import DialogContent from "@mui/material/DialogContent"
@@ -25,14 +25,14 @@ type ForestProjectFormDialogProps = {
 }
 
 type ForestProjectFormValues = {
-  target_date: string
-  execution_lead: string
-  project_manager: string
-  development_lead: string
-  background: string
-  objective: string
-  scope: string
-  note: string
+  note: string | null
+  scope: string | null
+  objective: string | null
+  background: string | null
+  target_date: string | null
+  execution_lead: string | null
+  project_manager: string | null
+  development_lead: string | null
 }
 
 function getFormConfigs(disabled: boolean): FormRowConfig<ForestProjectFormValues>[] {
@@ -64,7 +64,7 @@ function getFormConfigs(disabled: boolean): FormRowConfig<ForestProjectFormValue
 
 function getOwnerValue(owner: string | null, department: string | null) {
   const normalizedDepartment = department?.trim() || ""
-  return [normalizedDepartment, owner?.trim()].filter(Boolean).join(" / ")
+  return [normalizedDepartment, owner?.trim()].filter(Boolean).join(" / ") || null
 }
 
 export default function ForestProjectFormDialog({
@@ -76,14 +76,14 @@ export default function ForestProjectFormDialog({
   const targetDate = dayjs(project.target_date?.trim() ?? "")
   const { control } = useForm<ForestProjectFormValues>({
     defaultValues: {
-      development_lead: getOwnerValue(project.development_lead, project.development_team),
-      project_manager: getOwnerValue(project.project_manager, null),
+      note: project.note ?? null,
+      scope: project.scope ?? null,
+      objective: project.objective ?? null,
+      background: project.background ?? null,
+      target_date: targetDate.isValid() ? targetDate.format("YYYY-MM-DD") : null,
       execution_lead: getOwnerValue(project.execution_lead, project.execution_team),
-      target_date: targetDate.isValid() ? targetDate.format("YYYY-MM-DD") : "",
-      background: project.background ?? "",
-      objective: project.objective ?? "",
-      scope: project.scope ?? "",
-      note: project.note ?? "",
+      project_manager: getOwnerValue(project.project_manager, null),
+      development_lead: getOwnerValue(project.development_lead, project.development_team),
     },
   })
   const [isEditing, setIsEditing] = useState(false)
@@ -154,16 +154,16 @@ export default function ForestProjectFormDialog({
             >
               <Typography variant="h4">{project.name.trim() || "—"}</Typography>
               {project.current_digital_rank && (
-                <StatusChip
+                <Chip
+                  size="small"
                   label={project.current_digital_rank}
-                  color="primary"
                   variant="outlined"
                 />
               )}
               {project.digital_stage && (
-                <StatusChip
+                <Chip
+                  size="small"
                   label={project.digital_stage}
-                  color="primary"
                   variant="outlined"
                 />
               )}
@@ -182,7 +182,7 @@ export default function ForestProjectFormDialog({
           >
             <Tooltip title={isEditing ? "儲存" : "編輯"}>
               <IconButton
-                color="warning"
+                color={isEditing ? "success" : "warning"}
                 onClick={() => setIsEditing((current) => !current)}
               >
                 {isEditing ? <SaveIcon /> : <EditIcon />}

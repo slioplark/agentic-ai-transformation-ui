@@ -206,11 +206,11 @@ const severity: Record<"high" | "medium" | "low", { label: string; status?: "err
   low: { label: "低" },
 }
 
-const funnelMaximum = Math.max(...funnel.map((stage) => stage.current))
 const openIssues = issues.filter((issue) => issue.status !== "已解決")
 const columnTotals = tools.map((_, index) => seedCoaches.reduce((sum, coach) => sum + coach.values[index], 0))
-const citizenProject = projects.find((project) => project.id === "citizen")!
-const governanceProject = projects.find((project) => project.id === "governance")!
+const funnelMaximum = Math.max(...funnel.map((stage) => stage.current))
+const citizenProject = projects.find((project) => project.project_id === "citizen")!
+const governanceProject = projects.find((project) => project.project_id === "governance")!
 
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
 const dateLabel = (date: string) => date.slice(5).replace("-", "/")
@@ -239,7 +239,7 @@ export default function LearnPage() {
               累計 · 細線為 4 週前
             </Typography>
           </Box>
-          <TextButton onClick={() => open(citizenProject.id)}>詳情 →</TextButton>
+          <TextButton onClick={() => open(citizenProject.project_id)}>詳情 →</TextButton>
         </Stack>
         <Stack
           gap={1}
@@ -570,7 +570,7 @@ export default function LearnPage() {
               委員會與框架 2027 年中 · 認證 2027 年底
             </Typography>
           </Box>
-          <TextButton onClick={() => open(governanceProject.id)}>詳情 →</TextButton>
+          <TextButton onClick={() => open(governanceProject.project_id)}>詳情 →</TextButton>
         </Stack>
         <TableContainer>
           <Table>

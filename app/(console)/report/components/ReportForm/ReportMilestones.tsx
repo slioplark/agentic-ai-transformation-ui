@@ -1,27 +1,29 @@
 import FormFields from "@app/components/FormFields/FormFields"
-import TextBadge from "@app/components/TextBadge/TextBadge"
+import SelectField from "@app/components/SelectField/SelectField"
 import Checkbox from "@mui/material/Checkbox"
 import FormControlLabel from "@mui/material/FormControlLabel"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import { Controller, type Control } from "react-hook-form"
-import type { ReportFormValues, ReportProject } from "../../report-form.types"
+import { reportGates } from "../../report-data"
+import type { ReportFormValues } from "../../report-form.types"
 import { gateConfigs } from "./report-common-config"
+import TextBadge from "@app/components/TextBadge/TextBadge"
 
-type ReportMilestonesProps = {
-  control: Control<ReportFormValues>
-  milestones: ReportProject["milestones"]
-}
+const firstPassOptions = [
+  { value: "", label: "尚未確認" },
+  { value: "yes", label: "是" },
+  { value: "no", label: "否" },
+]
 
-export default function ReportMilestones({ control, milestones }: ReportMilestonesProps) {
+export default function ReportMilestones({ control }: { control: Control<ReportFormValues> }) {
   return (
     <Stack gap={2}>
-      {milestones.map((gate, index) => {
-        const [code, ...title] = gate.name.split(" · ")
-
+      {reportGates.map((gate, index) => {
+        const configs = gateConfigs(index)
         return (
           <Stack
-            key={gate.name}
+            key={gate.gate_code}
             gap={2}
           >
             <Stack
@@ -33,27 +35,23 @@ export default function ReportMilestones({ control, milestones }: ReportMileston
             >
               <Typography variant="h6">
                 <TextBadge
-                  sx={{ mr: 1 }}
-                  label={code}
+                  label={gate.gate_name}
                   color="primary"
-                />
-                {title.join(" · ")} · {gate.weight}%
+                />{" "}
+                · {gate.weight_percent}%
               </Typography>
               <Controller
-                name={`milestones.${index}.done`}
+                name={`gates.${index}.is_done`}
                 control={control}
-                render={({ field }) => (
+                render={({ field: { value, ref, ...field } }) => (
                   <FormControlLabel
                     sx={{ ml: "auto", mr: 0, flexShrink: 0 }}
                     label="填報已驗收"
                     control={
                       <Checkbox
-                        name={field.name}
-                        checked={!!field.value}
-                        disabled={field.disabled}
-                        onBlur={field.onBlur}
-                        inputRef={field.ref}
-                        onChange={(_, checked) => field.onChange(checked)}
+                        {...field}
+                        checked={!!value}
+                        inputRef={ref}
                       />
                     }
                   />
@@ -62,7 +60,41 @@ export default function ReportMilestones({ control, milestones }: ReportMileston
             </Stack>
             <FormFields
               control={control}
-              configs={gateConfigs(index)}
+              configs={configs.slice(0, 1)}
+            />
+            <Stack
+              gap={2}
+              flexWrap="wrap"
+              direction="row"
+            >
+              <Stack flex={1}>
+                <FormFields
+                  control={control}
+                  configs={configs.slice(1, 2)}
+                />
+              </Stack>
+              <Stack flex={1}>
+                <Controller
+                  name={`gates.${index}.first_pass`}
+                  control={control}
+                  render={({ field: { value, ref, onChange, ...field }, fieldState }) => (
+                    <SelectField
+                      {...field}
+                      label="首次驗收即通過"
+                      value={value == null ? "" : value ? "yes" : "no"}
+                      error={!!fieldState.error}
+                      options={firstPassOptions}
+                      helperText={fieldState.error?.message}
+                      inputRef={ref}
+                      onChange={(event) => onChange(event.target.value === "" ? null : event.target.value === "yes")}
+                    />
+                  )}
+                />
+              </Stack>
+            </Stack>
+            <FormFields
+              control={control}
+              configs={configs.slice(2)}
             />
           </Stack>
         )

@@ -22,7 +22,7 @@ import styles from "./page.module.css"
 
 type OverviewDrawerItem =
   | { type: "kpi"; kpiId: KpiData["id"] }
-  | { type: "project"; projectId: ProjectData["id"] }
+  | { type: "project"; projectId: ProjectData["project_id"] }
   | { type: "decision"; decisionId: DecisionData["id"] }
 
 export default function HomePage() {
@@ -38,7 +38,7 @@ export default function HomePage() {
   }
 
   const openProject = (project: ProjectData) => {
-    open({ type: "project", projectId: project.id })
+    open({ type: "project", projectId: project.project_id })
   }
 
   const pushProject = (projectId: string) => {

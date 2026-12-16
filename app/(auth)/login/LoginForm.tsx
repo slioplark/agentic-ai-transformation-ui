@@ -15,8 +15,8 @@ import { useForm } from "react-hook-form"
 import { useSWRConfig } from "swr"
 
 type LoginFormValues = {
-  username: string
-  password: string
+  username: string | null
+  password: string | null
 }
 
 export default function LoginForm() {
@@ -24,13 +24,13 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
 
   const { control, handleSubmit } = useForm<LoginFormValues>({
-    defaultValues: { username: "", password: "" },
+    defaultValues: { username: null, password: null },
   })
   const { mutate } = useSWRConfig()
   const { isMutating, trigger } = useSignIn()
 
   async function handleSignIn({ username, password }: LoginFormValues) {
-    if (isMutating) return
+    if (isMutating || !username || !password) return
     try {
       const response = await trigger({ username, password })
       const sessionUser = setSessionUser(response.user, response.session_token)

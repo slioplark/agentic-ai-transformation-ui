@@ -21,11 +21,11 @@ type ForestNodeFormDialogProps = {
 }
 
 type ForestNodeFormValues = {
-  name: string
-  dept: string
-  interviewStatus: string
-  digitalRank: string
-  sortOrder: number | ""
+  name: string | null
+  dept: string | null
+  sortOrder: number | null
+  digitalRank: string | null
+  interviewStatus: string | null
 }
 
 const interviewOptions = [
@@ -40,11 +40,11 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
   const nodeType = form.mode === "edit" ? form.node.node_type : form.nodeType
   const { control, handleSubmit } = useForm<ForestNodeFormValues>({
     defaultValues: {
-      name: node?.name ?? "",
-      dept: node?.dept ?? "",
-      interviewStatus: node?.interview_status ?? "",
-      digitalRank: node?.digital_rank ?? "",
+      name: node?.name ?? null,
+      dept: node?.dept ?? null,
       sortOrder: node?.sort_order ?? (form.mode === "create" ? form.sortOrder : 1),
+      digitalRank: node?.digital_rank ?? null,
+      interviewStatus: node?.interview_status ?? null,
     },
   })
   const [interviewStatus, digitalRank] = useWatch({ control, name: ["interviewStatus", "digitalRank"] })
@@ -132,13 +132,13 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
     ],
   })
 
-  const handleSave = async ({ name, dept, interviewStatus, digitalRank, sortOrder }: ForestNodeFormValues) => {
+  const handleSave = async ({ name, dept, sortOrder, digitalRank, interviewStatus }: ForestNodeFormValues) => {
     const order = Number(sortOrder)
     if (!Number.isSafeInteger(order) || order < 1) {
       setError("排序必須是大於 0 的整數。")
       return
     }
-    const normalizedName = name.trim() || null
+    const normalizedName = name?.trim() || null
     if (!normalizedName) {
       setError("請輸入名稱。")
       return
@@ -147,7 +147,7 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
     const values: ForestNodeUpdate = {
       name: normalizedName,
       sort_order: order,
-      ...(nodeType === "GROVE" ? { dept: dept.trim() || null } : {}),
+      ...(nodeType === "GROVE" ? { dept: dept?.trim() || null } : {}),
       ...(nodeType === "BRANCH"
         ? { interview_status: interviewStatus || null, digital_rank: digitalRank || null }
         : {}),
@@ -157,13 +157,13 @@ export default function ForestNodeFormDialog({ form, onClose, onSaved }: ForestN
     try {
       if (form.mode === "create") {
         const payload: ForestNodeCreate = {
+          name: normalizedName,
+          dept: nodeType === "GROVE" ? dept?.trim() || null : null,
           node_type: form.nodeType,
           parent_id: form.parent.node_id,
-          name: normalizedName,
-          dept: nodeType === "GROVE" ? dept.trim() || null : null,
-          interview_status: nodeType === "BRANCH" ? interviewStatus || null : null,
-          digital_rank: nodeType === "BRANCH" ? digitalRank || null : null,
           sort_order: order,
+          digital_rank: nodeType === "BRANCH" ? digitalRank || null : null,
+          interview_status: nodeType === "BRANCH" ? interviewStatus || null : null,
         }
         await trigger({ mode: "create", payload })
       } else {

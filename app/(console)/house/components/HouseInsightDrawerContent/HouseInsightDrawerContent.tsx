@@ -23,7 +23,7 @@ export default function HouseInsightDrawerContent({
   navigation: DrawerNavigation
   onProject: (projectId: string) => void
 }) {
-  const project = projects.find((item) => item.id === insight.id)
+  const project = projects.find((item) => item.project_id === insight.id)
 
   return (
     <>
@@ -52,7 +52,7 @@ export default function HouseInsightDrawerContent({
               <TableBody>
                 <MilestoneTableRow
                   project={project}
-                  onOpen={(openedProject) => onProject(openedProject.id)}
+                  onOpen={(openedProject) => onProject(openedProject.project_id)}
                 />
               </TableBody>
             </Table>

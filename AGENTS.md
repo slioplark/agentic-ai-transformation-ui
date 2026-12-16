@@ -10,6 +10,8 @@ Start from the closest established pattern consistent with these guidelines. Tre
 
 Choose the smallest change that meets the requirement. Keep decisions explainable, preserve accessibility and responsive behavior, and report validation honestly.
 
+Prefer concise, clear code over repetitive forwarding. When passing through object properties, destructure those needing separate handling and spread the remaining compatible properties instead of listing them individually. Preserve behavior, evaluation order, overrides, and receiving contracts, and avoid forwarding unintended properties.
+
 ## Parameter and property ordering
 
 Use one ordering standard for all parameters and properties in code you generate or modify. This includes function, method, and constructor parameters; object destructuring; object literals and configuration objects; type and interface members; and JSX attributes. Apply the standard to nested structures as well.

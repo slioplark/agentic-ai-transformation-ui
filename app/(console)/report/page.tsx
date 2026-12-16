@@ -1,6 +1,7 @@
 "use client"
 
 import PageHeader from "@(control)/components/PageHeader"
+import { getProjectById } from "@(control)/data/projects/projects.mock"
 import TextBadge from "@app/components/TextBadge/TextBadge"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import Box from "@mui/material/Box"
@@ -13,12 +14,11 @@ import Link from "next/link"
 import { redirect, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import ReportForm from "./components/ReportForm/ReportForm"
-import { getReportProject } from "./report-data"
 
 function ReportPageContent() {
   const searchParams = useSearchParams()
   const projectId = searchParams.get("project_id")
-  const project = getReportProject(projectId ?? "")
+  const project = getProjectById(projectId ?? "")
 
   if (!project) redirect("/house")
 
@@ -61,8 +61,8 @@ function ReportPageContent() {
         </PageHeader>
       </Box>
       <ReportForm
-        key={project.id}
-        project={project}
+        area={project.area}
+        projectId={project.project_id}
       />
     </>
   )

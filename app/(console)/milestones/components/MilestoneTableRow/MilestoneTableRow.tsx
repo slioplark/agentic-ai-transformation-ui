@@ -19,9 +19,9 @@ import styles from "./MilestoneTableRow.module.css"
 const statusLabels = { error: "紅燈 / 阻塞", warning: "黃燈 / 風險", success: "綠燈 / 依計畫" } as const
 
 const percentage = (project: ProjectData) => {
-  const { actual, baseline, target } = project.projectKpi
-  if (actual === null || target === baseline) return null
-  return Math.round(Math.min(1, Math.max(0, (actual - baseline) / (target - baseline))) * 100)
+  const { kpi_actual, kpi_target, kpi_baseline } = project
+  if (kpi_actual === null || kpi_target === kpi_baseline) return null
+  return Math.round(Math.min(1, Math.max(0, (kpi_actual - kpi_baseline) / (kpi_target - kpi_baseline))) * 100)
 }
 
 export default function MilestoneTableRow({
@@ -31,13 +31,13 @@ export default function MilestoneTableRow({
   onOpen: (project: ProjectData) => void
   project: ProjectData
 }) {
+  const stale = daysBetween(project.updated, snapshot) > 7
   const status = projectStatus(project)
   const actual = actualProgress(project)
   const planned = plannedProgress(project)
-  const nextGate = project.milestones.find((gate) => !gate.done)
-  const stale = daysBetween(project.updated, snapshot) > 7
+  const nextGate = project.gates.find((gate) => !gate.is_done)
   const attainment = percentage(project)
-  const delay = nextGate ? daysBetween(nextGate.baseline, nextGate.forecast) : 0
+  const delay = nextGate ? daysBetween(nextGate.baseline_date, nextGate.forecast_date) : 0
 
   return (
     <TableRow
@@ -96,13 +96,13 @@ export default function MilestoneTableRow({
       </TableCell>
       <TableCell>
         <Box className={styles.cellStack}>
-          <Typography variant="body2">{project.projectKpi.name}</Typography>
+          <Typography variant="body2">{project.kpi_name}</Typography>
           <Typography
             color="text.secondary"
             variant="caption"
           >
-            {project.projectKpi.baseline} → {project.projectKpi.target} {project.projectKpi.unit} ·{" "}
-            {project.projectKpi.actual === null ? "尚未量測" : `實際 ${project.projectKpi.actual}`}
+            {project.kpi_baseline} → {project.kpi_target} {project.kpi_unit} ·{" "}
+            {project.kpi_actual === null ? "尚未量測" : `實際 ${project.kpi_actual}`}
           </Typography>
           {attainment === null ? null : (
             <Typography
@@ -127,13 +127,13 @@ export default function MilestoneTableRow({
       <TableCell>
         {nextGate ? (
           <Box className={styles.cellStack}>
-            <Typography variant="body2">{nextGate.name}</Typography>
+            <Typography variant="body2">{nextGate.gate_name}</Typography>
             <Typography
               color="text.secondary"
               variant="caption"
               className={styles.date}
             >
-              {formatDate(nextGate.baseline)} → {formatDate(nextGate.forecast)}
+              {formatDate(nextGate.baseline_date)} → {formatDate(nextGate.forecast_date)}
             </Typography>
             <Typography
               color={delay > 0 ? "error.main" : "text.secondary"}

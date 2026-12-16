@@ -18,12 +18,17 @@ const firstQuarter = 2026 * 4 + 3
 const quartersPerWindow = stageLabels.length - 1
 
 export function completedStages(project: ProjectData) {
-  const deployment = project.deployment
-  const completed = deployment?.done === undefined ? Math.floor((deployment?.actual ?? 0) / 20) : deployment.done
+  const completed = Math.floor((project.deploy_actual ?? 0) / 20)
   return Math.min(stageLabels.length, Math.max(0, completed))
 }
 
-export default function DeploymentStages({ project }: { project: ProjectData }) {
+export default function DeploymentStages({
+  status: statusOverride,
+  project,
+}: {
+  status?: ReturnType<typeof projectStatus>
+  project: ProjectData
+}) {
   const [currentQuarter, setCurrentQuarter] = useState<number | null>(null)
 
   useEffect(() => {
@@ -36,7 +41,7 @@ export default function DeploymentStages({ project }: { project: ProjectData }) 
   const windowStartOffset =
     quarterOffset === null ? 0 : Math.max(0, Math.floor((quarterOffset - 1) / quartersPerWindow)) * quartersPerWindow
   const currentStageIndex = quarterOffset === null ? null : quarterOffset - windowStartOffset
-  const status = projectStatus(project)
+  const status = statusOverride ?? projectStatus(project)
   const nextQuarterIndex = currentStageIndex === null ? null : currentStageIndex + 1
   const displayedStageIndex =
     status === "success" && nextQuarterIndex !== null && completedStages(project) > windowStartOffset + nextQuarterIndex

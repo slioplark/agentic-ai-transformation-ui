@@ -1,13 +1,21 @@
 "use client"
 
-import Alert from "@mui/material/Alert"
+import Alert, { type AlertProps } from "@mui/material/Alert"
 import type { SnackbarProps } from "@mui/material/Snackbar"
 import MuiSnackbar from "@mui/material/Snackbar"
 import { useState } from "react"
 
-export default function Snackbar({ message, ...props }: SnackbarProps) {
+export default function Snackbar({
+  message,
+  severity,
+  onDismiss,
+  ...props
+}: SnackbarProps & { severity: NonNullable<AlertProps["severity"]>; onDismiss?: () => void }) {
   const [open, setOpen] = useState(true)
-  const close = () => setOpen(false)
+  const close = () => {
+    setOpen(false)
+    onDismiss?.()
+  }
 
   return (
     <MuiSnackbar
@@ -21,8 +29,8 @@ export default function Snackbar({ message, ...props }: SnackbarProps) {
       autoHideDuration={6000}
     >
       <Alert
+        severity={severity}
         onClose={close}
-        severity="error"
       >
         {message}
       </Alert>

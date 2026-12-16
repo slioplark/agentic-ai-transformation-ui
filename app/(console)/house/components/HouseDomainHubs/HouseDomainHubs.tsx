@@ -104,7 +104,7 @@ export default function HouseDomainHubs({ domainHubs }: { domainHubs: DomainHub[
   const [expanded, setExpanded] = useState(true)
   const { drawer, contentKey, isOpen, navigation, open, push } = useDrawerStack<Detail>()
   const openProject = (project: ProjectData) => {
-    open({ type: "project", projectId: project.id })
+    open({ type: "project", projectId: project.project_id })
   }
   const openDomainHub = (domainHub: DomainHub) => {
     const insight = insights.find((item) => item.id === domainHub.id)
@@ -151,11 +151,11 @@ export default function HouseDomainHubs({ domainHubs }: { domainHubs: DomainHub[
                 <TextButton
                   sx={{ alignSelf: "flex-end", mt: "auto" }}
                   onClick={() => {
-                    const project = projects.find((item) => item.id === asset.projectId)
+                    const project = projects.find((item) => item.project_id === asset.projectId)
                     if (project) openProject(project)
                   }}
                 >
-                  平台進度 {actualProgress(projects.find((project) => project.id === asset.projectId)!)}% →
+                  平台進度 {actualProgress(projects.find((project) => project.project_id === asset.projectId)!)}% →
                 </TextButton>
               </Box>
               {domainHubs.map((hub) => {

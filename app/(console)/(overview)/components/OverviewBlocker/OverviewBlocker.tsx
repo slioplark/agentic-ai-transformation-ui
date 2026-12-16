@@ -11,8 +11,8 @@ import styles from "./OverviewBlocker.module.css"
 
 const blockers = projects
   .filter((project) => projectStatus(project) !== "success")
-  .map((project) => ({ project, downstream: downstreamProjects(project.id) }))
-  .sort((a, b) => b.downstream.length - a.downstream.length || b.project.risk - a.project.risk)
+  .map((project) => ({ project, downstream: downstreamProjects(project.project_id) }))
+  .sort((a, b) => b.downstream.length - a.downstream.length || b.project.risk_level - a.project.risk_level)
   .slice(0, 4)
 
 const maxDownstream = Math.max(1, ...blockers.map(({ downstream }) => downstream.length))
@@ -54,7 +54,7 @@ export default function OverviewBlocker({ onOpen }: { onOpen: (project: ProjectD
             return (
               <Box
                 component="article"
-                key={project.id}
+                key={project.project_id}
                 className={styles.item}
               >
                 <Stack
@@ -97,7 +97,7 @@ export default function OverviewBlocker({ onOpen }: { onOpen: (project: ProjectD
                   <Typography variant="h6">{downstream.length}</Typography>
                 </Stack>
                 <ThresholdProgress
-                  color={project.risk === 2 ? "error" : "secondary"}
+                  color={project.risk_level === 2 ? "error" : "secondary"}
                   value={(downstream.length / maxDownstream) * 100}
                 />
                 <Typography

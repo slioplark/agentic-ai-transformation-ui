@@ -41,11 +41,11 @@ export default function OverMilestones({ onOpen }: { onOpen: (project: ProjectDa
             </TableRow>
           </TableHead>
           <TableBody>
-            {upcoming.slice(0, 6).map(({ project, gate }) => {
-              const delay = daysBetween(gate.baseline, gate.forecast)
+            {upcoming.slice(0, 6).map(({ gate, project }) => {
+              const delay = daysBetween(gate.baseline_date, gate.forecast_date)
               return (
                 <TableRow
-                  key={`${project.id}-${gate.name}`}
+                  key={`${project.project_id}-${gate.gate_name}`}
                   hover
                   tabIndex={0}
                   role="button"
@@ -71,11 +71,11 @@ export default function OverMilestones({ onOpen }: { onOpen: (project: ProjectDa
                       color="text.secondary"
                       variant="caption"
                     >
-                      {gate.name}
+                      {gate.gate_name}
                     </Typography>
                   </TableCell>
-                  <TableCell>{formatDate(gate.baseline)}</TableCell>
-                  <TableCell>{formatDate(gate.forecast)}</TableCell>
+                  <TableCell>{formatDate(gate.baseline_date)}</TableCell>
+                  <TableCell>{formatDate(gate.forecast_date)}</TableCell>
                   <TableCell>{project.owner}</TableCell>
                   <TableCell>
                     <StatusChip

@@ -61,7 +61,7 @@ export default function MilestoneTable({ onOpen, projects }: MilestoneTableProps
               </TableRow>
               {group.map((project) => (
                 <MilestoneTableRow
-                  key={project.id}
+                  key={project.project_id}
                   project={project}
                   onOpen={onOpen}
                 />

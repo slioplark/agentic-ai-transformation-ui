@@ -13,7 +13,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { roleLabels, type Account } from "./data/accounts"
 
-type AccountForm = { userId: string; role: UserRole }
+type AccountForm = { role: UserRole; userId: string | null }
 
 type AccountAddDilaogButtonProps = {
   accounts: Account[]
@@ -23,7 +23,7 @@ type AccountAddDilaogButtonProps = {
 
 export default function AccountAddDilaogButton({ accounts, disabled, onAdd }: AccountAddDilaogButtonProps) {
   const [open, setOpen] = useState(false)
-  const { control, handleSubmit, reset } = useForm<AccountForm>({ defaultValues: { userId: "", role: "viewer" } })
+  const { control, handleSubmit, reset } = useForm<AccountForm>({ defaultValues: { role: "viewer", userId: null } })
   const { trigger, isMutating } = useCreateUser()
   const configs: FormRowConfig<AccountForm>[] = [
     {
@@ -32,14 +32,14 @@ export default function AccountAddDilaogButton({ accounts, disabled, onAdd }: Ac
           type: "text",
           name: "userId",
           label: "工號",
-          required: true,
           rules: {
             validate: (value) =>
-              !value.trim()
+              !value?.trim()
                 ? "請輸入工號。"
                 : !accounts.some(({ user_id }) => user_id.toLowerCase() === value.trim().toLowerCase()) ||
                   "此工號已存在。",
           },
+          required: true,
         },
       ],
     },
@@ -55,10 +55,10 @@ export default function AccountAddDilaogButton({ accounts, disabled, onAdd }: Ac
     },
   ]
 
-  const addAccount = async ({ userId, role }: AccountForm) => {
-    if (isMutating) return
+  const addAccount = async ({ role, userId }: AccountForm) => {
+    if (isMutating || !userId?.trim()) return
     try {
-      await trigger({ user_id: userId.trim(), role })
+      await trigger({ role, user_id: userId.trim() })
       onAdd()
       setOpen(false)
     } catch {
@@ -71,7 +71,7 @@ export default function AccountAddDilaogButton({ accounts, disabled, onAdd }: Ac
       <Button
         color="primary"
         onClick={() => {
-          reset({ userId: "", role: "viewer" })
+          reset({ role: "viewer", userId: null })
           setOpen(true)
         }}
         variant="contained"

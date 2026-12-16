@@ -26,9 +26,9 @@ snapshotHorizon.setDate(snapshotHorizon.getDate() + 14)
 const horizon = snapshotHorizon.toISOString().slice(0, 10)
 
 const isStale = (project: ProjectData) => daysBetween(project.updated, snapshot) > 7
+const isOverdue = (project: ProjectData) => project.gates.some((gate) => !gate.is_done && gate.baseline_date < snapshot)
 const isUpcoming = (project: ProjectData) =>
-  project.milestones.some((gate) => !gate.done && gate.baseline >= snapshot && gate.baseline <= horizon)
-const isOverdue = (project: ProjectData) => project.milestones.some((gate) => !gate.done && gate.baseline < snapshot)
+  project.gates.some((gate) => !gate.is_done && gate.baseline_date >= snapshot && gate.baseline_date <= horizon)
 
 function MilestonesPageContent() {
   const searchParams = useSearchParams()
@@ -81,7 +81,7 @@ function MilestonesPageContent() {
         onStatusChange={setStatus}
       />
       <MilestoneTable
-        onOpen={(project) => open(project.id)}
+        onOpen={(project) => open(project.project_id)}
         projects={visibleProjects}
       />
       <Typography

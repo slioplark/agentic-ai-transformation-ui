@@ -33,6 +33,7 @@ export default function AppProviders({ children }: { children: ReactNode }) {
           <Snackbar
             key={notification.id}
             message={notification.message}
+            severity="error"
           />
         ) : null}
       </ThemeProvider>
