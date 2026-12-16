@@ -28,7 +28,7 @@ export default function ReportTasks({
         alignItems="center"
         justifyContent="space-between"
       >
-        <Typography variant="h5">03 · 待辦事項</Typography>
+        <Typography variant="h5">待辦事項</Typography>
         <Button
           type="button"
           disabled={isLoading}

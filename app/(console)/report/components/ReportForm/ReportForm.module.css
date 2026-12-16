@@ -24,15 +24,8 @@
   grid-row: 1;
   grid-column: 2;
   max-height: calc(100vh - 32px);
+  margin: 64px 0;
   overflow-y: auto;
-}
-
-.desktopAction {
-  display: inline-flex;
-}
-
-.mobileAction {
-  display: none;
 }
 
 @media (max-width: 1024px) {
@@ -40,26 +33,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fields,
   .aside {
-    grid-row: auto;
-    grid-column: auto;
+    display: contents;
   }
 
-  .aside {
-    position: static;
-    max-height: none;
-    overflow-y: visible;
+  .fields {
+    grid-row: 2;
   }
 
-  .desktopAction {
-    display: none;
-  }
-
-  .mobileAction {
+  .action {
     position: sticky;
     bottom: 16px;
     z-index: 1;
-    display: inline-flex;
+    grid-row: 3;
   }
 }
