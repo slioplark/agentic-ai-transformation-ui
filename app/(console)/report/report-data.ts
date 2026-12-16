@@ -51,7 +51,7 @@ export function getReportDefaultValues(projectId: string, report?: Report | null
 }
 
 export function toReportCreate(
-  userId: string | null | undefined,
+  userId: string | undefined,
   values: ReportFormValues,
   projectId: string,
 ): ReportCreate {

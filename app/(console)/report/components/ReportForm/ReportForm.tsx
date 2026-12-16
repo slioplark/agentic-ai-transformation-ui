@@ -59,7 +59,7 @@ export default function ReportForm({ area, projectId }: { area: string; projectI
   const saveDisabled = isLoading || !!error || invalidGates
 
   useEffect(() => {
-    if (!isLoading && !error && report !== undefined) reset(getReportDefaultValues(projectId, report))
+    if (!isLoading && !error) reset(getReportDefaultValues(projectId, report))
   }, [report, error, isLoading, projectId, reset])
 
   useEffect(() => {
