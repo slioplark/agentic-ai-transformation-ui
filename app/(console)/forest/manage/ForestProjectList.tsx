@@ -4,18 +4,23 @@ import Table, { type Config } from "@app/components/Table/Table"
 import TextButton from "@app/components/TextButton/TextButton"
 import type { ForestNode } from "@lib/api/forest-nodes"
 import type { ForestProject } from "@lib/api/forest-projects"
-import { useForestProjects } from "@lib/hooks/use-forest-projects"
+import { useDeleteForestProject, useForestProjects } from "@lib/hooks/use-forest-projects"
 import type { ForestProjectBreadcrumb } from "@lib/types/forest-view"
 import DeleteIcon from "@mui/icons-material/Delete"
 import EditIcon from "@mui/icons-material/Edit"
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"
+import Button from "@mui/material/Button"
 import Chip from "@mui/material/Chip"
+import Dialog from "@mui/material/Dialog"
+import DialogContent from "@mui/material/DialogContent"
+import DialogTitle from "@mui/material/DialogTitle"
 import IconButton from "@mui/material/IconButton"
 import Stack from "@mui/material/Stack"
 import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import ForestDigitalRank from "../components/ForestDigitalRank"
+import ForestProjectEditDialog from "./ForestProjectEditDialog"
 
 const statusColors: Record<string, string> = {
   green: "success.main",
@@ -64,8 +69,24 @@ export default function ForestProjectList({
   selectedNodeId,
   onViewChange,
 }: ForestProjectListProps) {
+  const deleting = useRef(false)
   const { data: projects, isLoading } = useForestProjects()
+  const { isMutating, trigger: deleteProject } = useDeleteForestProject()
+  const [editingProject, setEditingProject] = useState<ForestProject | null>(null)
+  const [deletingProject, setDeletingProject] = useState<ForestProject | null>(null)
   const [selectedProject, setSelectedProject] = useState<ForestProject | null>(null)
+
+  const handleDelete = async () => {
+    if (!deletingProject || deleting.current) return
+
+    deleting.current = true
+    try {
+      const deleted = await deleteProject(deletingProject.project_id, { throwOnError: false })
+      if (deleted !== undefined) setDeletingProject(null)
+    } finally {
+      deleting.current = false
+    }
+  }
 
   let insightLabel = ""
   const breadcrumb: ForestProjectBreadcrumb = { grove: "" }
@@ -138,13 +159,15 @@ export default function ForestProjectList({
     {
       key: "actions",
       header: "",
-      render: () => (
+      render: (project) => (
         <Stack direction="row">
           <Tooltip title="編輯">
             <span>
               <IconButton
-                disabled
                 size="small"
+                color="warning"
+                disabled={nodesLoading && !!project.forest_node_id}
+                onClick={() => setEditingProject(project)}
               >
                 <EditIcon fontSize="small" />
               </IconButton>
@@ -153,8 +176,10 @@ export default function ForestProjectList({
           <Tooltip title="刪除">
             <span>
               <IconButton
-                disabled
                 size="small"
+                color="error"
+                disabled={isMutating}
+                onClick={() => setDeletingProject(project)}
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>
@@ -216,6 +241,48 @@ export default function ForestProjectList({
           insightLabel={insightLabel}
           onClose={() => setSelectedProject(null)}
         />
+      ) : null}
+      {editingProject ? (
+        <ForestProjectEditDialog
+          key={editingProject.project_id}
+          nodes={nodes ?? []}
+          rootId={rootId}
+          project={editingProject}
+          onClose={() => setEditingProject(null)}
+        />
+      ) : null}
+      {deletingProject ? (
+        <Dialog
+          open
+          onClose={() => !isMutating && setDeletingProject(null)}
+        >
+          <DialogTitle>刪除專案</DialogTitle>
+          <DialogContent>
+            <Stack gap={2}>
+              <Typography>確定要刪除「{deletingProject.name}」。</Typography>
+              <Stack
+                gap={1}
+                direction="row"
+                justifyContent="flex-end"
+              >
+                <Button
+                  disabled={isMutating}
+                  onClick={() => setDeletingProject(null)}
+                >
+                  取消
+                </Button>
+                <Button
+                  color="error"
+                  loading={isMutating}
+                  variant="contained"
+                  onClick={() => void handleDelete()}
+                >
+                  刪除
+                </Button>
+              </Stack>
+            </Stack>
+          </DialogContent>
+        </Dialog>
       ) : null}
     </PaperCard>
   )

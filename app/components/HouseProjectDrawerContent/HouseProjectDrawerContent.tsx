@@ -16,6 +16,7 @@ import {
 import DeploymentProgress from "@app/components/DeploymentProgress/DeploymentProgress"
 import type { DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
 import PaperCard from "@app/components/PaperCard/PaperCard"
+import ReportHeader from "@app/components/Report/ReportHeader"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
 import Box from "@mui/material/Box"
@@ -24,7 +25,6 @@ import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import type { ReactNode } from "react"
 import styles from "./HouseProjectDrawerContent.module.css"
-import HouseProjectDrawerHeader from "./HouseProjectDrawerHeader"
 
 const labels = {
   error: "延誤 / 阻塞",
@@ -90,7 +90,7 @@ export default function HouseProjectDrawerContent({
         )
   return (
     <>
-      <HouseProjectDrawerHeader
+      <ReportHeader
         project={project}
         navigation={navigation}
       />

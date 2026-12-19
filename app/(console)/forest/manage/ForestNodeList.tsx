@@ -1,5 +1,7 @@
+import { getGroveInterviewStatus } from "@(control)/components/ForestView/forestViewUtils"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import type { ForestNode } from "@lib/api/forest-nodes"
+import type { ForestInterviewStatus } from "@lib/types/forest-view"
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined"
 import AddIcon from "@mui/icons-material/Add"
 import EditIcon from "@mui/icons-material/Edit"
@@ -22,6 +24,11 @@ const nodeIcons: Record<string, typeof AccountTreeOutlinedIcon> = {
   GROVE: ForestIcon,
   TRUNK: NatureIcon,
   BRANCH: PolylineIcon,
+}
+const interviewStatusLabels: Record<ForestInterviewStatus, string> = {
+  pending: "待訪談",
+  ongoing: "訪談中",
+  completed: "已訪談",
 }
 
 type ForestNodeListProps = {
@@ -69,6 +76,14 @@ export default function ForestNodeList({
 
     const childType = childTypes[node.node_type]
     const nodeChildren = children.get(node.node_id) ?? []
+    const interviewStatus =
+      node.node_type === "GROVE" && node.parent_id === root?.node_id
+        ? getGroveInterviewStatus(
+            nodeChildren
+              .filter((child) => child.node_type === "TRUNK")
+              .flatMap((trunk) => (children.get(trunk.node_id) ?? []).filter((child) => child.node_type === "BRANCH")),
+          )
+        : null
 
     return (
       <TreeItem
@@ -118,6 +133,15 @@ export default function ForestNodeList({
                 </Tooltip>
               ) : null}
             </Stack>
+            {interviewStatus ? (
+              <Chip
+                sx={{ ml: "auto" }}
+                size="small"
+                label={interviewStatusLabels[interviewStatus]}
+                color="primary"
+                variant="outlined"
+              />
+            ) : null}
             {node.node_type === "BRANCH" && node.digital_rank ? (
               <Chip
                 sx={{ ml: "auto" }}

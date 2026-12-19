@@ -76,7 +76,7 @@ function getDigitalRankColor(digitalRank: string | undefined) {
 }
 
 export default function ForestPage() {
-  const { isAdmin } = useAuth()
+  const { hasRole } = useAuth()
   const [selectedRank, setSelectedRank] = useState<DigitalRank | null>(null)
   const [rankBarPopover, setRankBarPopover] = useState<RankBarPopoverState | null>(null)
   const [openProjectMenu, setOpenProjectMenu] = useState<OpenProjectMenu | null>(null)
@@ -137,15 +137,15 @@ export default function ForestPage() {
         alignItems="center"
       >
         <PageHeader>Forest View</PageHeader>
-        {isAdmin ? (
+        {hasRole("admin") && (
           <IconButton
             href="/forest/manage"
             color="primary"
             component={Link}
           >
-            <SettingsOutlinedIcon />
+            <SettingsOutlinedIcon fontSize="small" />
           </IconButton>
-        ) : null}
+        )}
       </Stack>
       <Stack
         gap={1}

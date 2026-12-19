@@ -2,11 +2,13 @@
 
 import PageHeader from "@(control)/components/PageHeader"
 import { insights } from "@(control)/house/data/house.mock"
+import { useAuth } from "@lib/hooks/use-auth"
 import { useForestNodes } from "@lib/hooks/use-forest-nodes"
 import Box from "@mui/material/Box"
 import Stack from "@mui/material/Stack"
 import Tab from "@mui/material/Tab"
 import Tabs from "@mui/material/Tabs"
+import { redirect } from "next/navigation"
 import { useState } from "react"
 import ForestNodeList from "./ForestNodeList"
 import ForestProjectList, { type ForestProjectView } from "./ForestProjectList"
@@ -15,7 +17,10 @@ export default function ForestManagePage() {
   const [projectView, setProjectView] = useState<ForestProjectView>("linked")
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedInsightId, setSelectedInsightId] = useState(insights[0].id)
+  const { hasRole } = useAuth()
   const { data: nodes, isLoading } = useForestNodes()
+
+  if (!hasRole("admin")) redirect("/")
 
   const selectedInsight = insights.find((insight) => insight.id === selectedInsightId)
   const root = (nodes ?? [])

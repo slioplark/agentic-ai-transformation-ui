@@ -34,7 +34,7 @@ function buildInsightGroups(forestViews: readonly ForestViewData[], searchQuery:
       ].map((project) => project.project_id),
     )
     const items: TreeItem[] = groves.flatMap((grove) => {
-      const groveName = grove.node.name
+      const groveName = grove.node.name ?? ""
       const groveMatches = groveName.toLowerCase().includes(searchQuery)
       const children = buildProjectItems(grove.projects, searchQuery, groveMatches)
       children.push(
@@ -43,7 +43,7 @@ function buildInsightGroups(forestViews: readonly ForestViewData[], searchQuery:
           const trunkChildren = buildProjectItems(trunk.projects, searchQuery, trunkMatches)
           trunkChildren.push(
             ...trunk.branches.flatMap((branch) => {
-              const branchName = branch.node.name
+              const branchName = branch.node.name ?? ""
               const branchMatches = trunkMatches || branchName.toLowerCase().includes(searchQuery)
               const branchProjects = buildProjectItems(branch.projects, searchQuery, branchMatches)
               if (searchQuery && branchProjects.length === 0) return []

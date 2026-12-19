@@ -40,7 +40,7 @@ export default function ForestGrove({
       <BranchButton
         key={branch.node.node_id}
         count={branch.projects.length}
-        title={branch.node.name}
+        title={branch.node.name ?? ""}
         color={getBranchColor(branch.node.digital_rank ?? undefined)}
         dimmed={isBranchDimmed}
         disabled={branch.projects.length === 0}

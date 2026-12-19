@@ -1,5 +1,5 @@
 import { overviewSnapshot } from "@(control)/(overview)/data/overview.mock"
-import type { ReportCreate, ReportGateFields } from "@lib/api/reports"
+import type { ReportGateFields, ReportSave } from "@lib/api/reports"
 import data from "./projects.mock.json"
 
 export type Milestone = ReportGateFields & {
@@ -12,7 +12,7 @@ type MockMilestone = Milestone & {
   forecast_date: string
 }
 
-export type ProjectData = Omit<ReportCreate, "gates"> & {
+export type ProjectData = Omit<ReportSave, "gates"> & {
   area: string
   name: string
   spent: number
@@ -67,7 +67,7 @@ export const actualProgress = (project: ProjectData) =>
   project.gates.filter((gate) => gate.is_done).reduce((sum, gate) => sum + gate.weight_percent, 0)
 export const plannedProgress = (project: ProjectData) =>
   project.gates.filter((gate) => gate.baseline_date <= snapshot).reduce((sum, gate) => sum + gate.weight_percent, 0)
-type ProjectStatusInput = Pick<ReportCreate, "deploy_baseline_date" | "deploy_forecast_date"> & {
+type ProjectStatusInput = Pick<ReportSave, "deploy_baseline_date" | "deploy_forecast_date"> & {
   gates: (Pick<ReportGateFields, "is_done"> & { baseline_date: string; forecast_date: string })[]
   risk_level: number
 }

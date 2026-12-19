@@ -3,8 +3,6 @@ import type { ForestProject } from "@lib/api/forest-projects"
 
 export type ForestInterviewStatus = "pending" | "ongoing" | "completed"
 
-export type NamedForestNode = ForestNode & { name: string }
-
 export type ForestProjectBreadcrumb = {
   grove: string
   trunk?: string
@@ -12,7 +10,7 @@ export type ForestProjectBreadcrumb = {
 }
 
 export type ForestBranch = {
-  node: NamedForestNode
+  node: ForestNode
   projects: ForestProject[]
 }
 
@@ -23,7 +21,7 @@ export type ForestTrunk = {
 }
 
 export type ForestGrove = {
-  node: NamedForestNode
+  node: ForestNode
   trunks: ForestTrunk[]
   projects: ForestProject[]
   projectCount: number

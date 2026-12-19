@@ -4,13 +4,6 @@ import StatusChip from "@app/components/StatusChip/StatusChip"
 import Table, { type Config } from "@app/components/Table/Table"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
-import type { ReactNode } from "react"
-
-type Gate = Omit<Milestone, "evidence"> & {
-  evidence?: ReactNode
-  baselineDisplay: ReactNode
-  forecastDisplay: ReactNode
-}
 
 const criteria = [
   "範疇、目標、owner 與原訂時程簽核",
@@ -26,12 +19,12 @@ export default function DigitalGateCard({
   isLoading = false,
   isUnavailable = false,
 }: {
-  gates: Gate[]
+  gates: Milestone[]
   caption: string
   isLoading?: boolean
   isUnavailable?: boolean
 }) {
-  const configs: Config<Gate>[] = [
+  const configs: Config<Milestone>[] = [
     {
       key: "gate",
       header: "關卡 / 驗收條件",
@@ -56,12 +49,15 @@ export default function DigitalGateCard({
     {
       key: "baseline",
       header: "原訂",
-      render: (gate) => gate.baselineDisplay,
+      render: (gate) => gate.baseline_date,
     },
     {
       key: "forecast",
       header: "預測 / 實際",
-      render: (gate) => <Typography variant="body2">{gate.forecastDisplay}</Typography>,
+      render: (gate) => {
+        const date = gate.is_done ? gate.accepted_date : gate.forecast_date
+        return date && <Typography variant="body2">{`${date} ${gate.is_done ? "實際" : "預測"}`}</Typography>
+      },
     },
     {
       key: "status",

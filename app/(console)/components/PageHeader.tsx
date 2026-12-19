@@ -17,14 +17,7 @@ type PageHeaderProps = {
 }
 
 export default function PageHeader({ children, backLink }: PageHeaderProps) {
-  const title = (
-    <Typography
-      variant="h2"
-      sx={{ lineHeight: "40px" }}
-    >
-      {children}
-    </Typography>
-  )
+  const title = <Typography variant="h2">{children}</Typography>
 
   if (!backLink) return title
 

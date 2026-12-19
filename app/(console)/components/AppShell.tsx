@@ -18,25 +18,18 @@ import SidebarFooter from "./SidebarFooter"
 import SidebarNavigation from "./SidebarNavigation"
 
 export default function AppShell({ children }: { children: ReactNode }) {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [desktopCollapsed, setDesktopCollapsed] = useState(false)
-  const { user, isAdmin, isValidating, refresh } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
 
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false)
+
+  const { user, isValidating, refresh } = useAuth()
   const userId = user?.user_id ?? ""
-  const adminRoute =
-    pathname === "/accounts" ||
-    pathname.startsWith("/accounts/") ||
-    pathname === "/forest/manage" ||
-    pathname.startsWith("/forest/manage/") ||
-    pathname === "/report" ||
-    pathname.startsWith("/report/")
 
   useEffect(() => {
     if (user === null && !isValidating) router.replace("/login")
-    else if (user && adminRoute && !isAdmin) router.replace("/")
-  }, [user, adminRoute, isAdmin, isValidating, router])
+  }, [user, isValidating, router])
 
   useEffect(() => {
     if (!userId) return
@@ -56,7 +49,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timeoutId)
   }, [userId, refresh])
 
-  if (!user || (adminRoute && !isAdmin)) return null
+  if (!user) return null
 
   const closeMobileDrawer = () => setMobileOpen(false)
 

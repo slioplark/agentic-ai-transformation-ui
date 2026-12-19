@@ -3,6 +3,7 @@
 import PageHeader from "@(control)/components/PageHeader"
 import { getProjectById } from "@(control)/data/projects/projects.mock"
 import TextBadge from "@app/components/TextBadge/TextBadge"
+import { useAuth } from "@lib/hooks/use-auth"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import Box from "@mui/material/Box"
 import IconButton from "@mui/material/IconButton"
@@ -69,6 +70,10 @@ function ReportPageContent() {
 }
 
 export default function ReportPage() {
+  const { hasRole } = useAuth()
+
+  if (!hasRole("editor")) redirect("/")
+
   return (
     <Suspense fallback={<Typography>正在載入填報項目…</Typography>}>
       <ReportPageContent />

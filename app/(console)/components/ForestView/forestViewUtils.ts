@@ -7,7 +7,6 @@ import type {
   ForestProjectBreadcrumb,
   ForestTrunk,
   ForestViewData,
-  NamedForestNode,
 } from "@lib/types/forest-view"
 
 export function getForestProjectBreadcrumb(
@@ -16,25 +15,20 @@ export function getForestProjectBreadcrumb(
   trunk?: ForestTrunk,
   branch?: ForestBranch,
 ): ForestProjectBreadcrumb {
-  const projectTrunk = trunk ?? grove.trunks.find((item) => item.node.node_id === project.forest_node_id)
+  const forestTrunk = trunk ?? grove.trunks.find((item) => item.node.node_id === project.forest_node_id)
   return {
-    grove: grove.node.name,
-    trunk: projectTrunk?.node.name ?? undefined,
-    branch: branch?.node.name,
+    grove: grove.node.name ?? "",
+    trunk: forestTrunk?.node.name ?? undefined,
+    branch: branch?.node.name ?? undefined,
   }
 }
 
 const digitalRanks = ["R1", "R2", "R3", "R4", "R5"]
 
-function requireNodeName(node: ForestNode): NamedForestNode {
-  if (!node.name?.trim()) throw new Error(`${node.node_type} node ${node.node_id} must have a name`)
-  return { ...node, name: node.name }
-}
-
-function getGroveInterviewStatus(branches: readonly ForestBranch[]): ForestInterviewStatus | null {
-  if (branches.some((branch) => branch.node.interview_status === "ongoing")) return "ongoing"
-  if (branches.length && branches.every((branch) => branch.node.interview_status === "completed")) return "completed"
-  if (branches.some((branch) => branch.node.interview_status === "pending")) return "pending"
+export function getGroveInterviewStatus(nodes: readonly ForestNode[]): ForestInterviewStatus | null {
+  if (nodes.some((node) => node.interview_status === "ongoing")) return "ongoing"
+  if (nodes.length && nodes.every((node) => node.interview_status === "completed")) return "completed"
+  if (nodes.some((node) => node.interview_status === "pending")) return "pending"
   return null
 }
 
@@ -82,11 +76,11 @@ export function buildForestViews(nodes: readonly ForestNode[], projects: readonl
               projects: getProjects(trunk.node_id),
               branches: (children.get(trunk.node_id) ?? [])
                 .filter((node) => node.node_type === "BRANCH")
-                .map((branch) => ({ node: requireNodeName(branch), projects: getProjects(branch.node_id) })),
+                .map((branch) => ({ node: branch, projects: getProjects(branch.node_id) })),
             }))
           const branches = trunks.flatMap((trunk) => trunk.branches)
           return {
-            node: requireNodeName(grove),
+            node: grove,
             trunks,
             projects: groveProjects,
             projectCount:
@@ -96,7 +90,7 @@ export function buildForestViews(nodes: readonly ForestNode[], projects: readonl
                   count + trunk.projects.length + trunk.branches.reduce((n, b) => n + b.projects.length, 0),
                 0,
               ),
-            aggregateInterviewStatus: getGroveInterviewStatus(branches),
+            aggregateInterviewStatus: getGroveInterviewStatus(branches.map((branch) => branch.node)),
           }
         })
 

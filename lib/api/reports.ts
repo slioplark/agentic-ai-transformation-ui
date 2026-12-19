@@ -1,4 +1,4 @@
-import { api } from "@lib/api/client"
+import { api, ApiError } from "@lib/api/client"
 
 export type ReportTaskFields = {
   note?: string | null
@@ -18,6 +18,10 @@ export type ReportGateFields = {
   forecast_date?: string | null
 }
 
+export type ReportTaskUpdate = ReportTaskFields & { task_id?: string | null }
+
+export type ReportGateUpdate = ReportGateFields & { gate_id?: string | null }
+
 type ReportFields = {
   owner?: string | null
   sponsor?: string | null
@@ -27,7 +31,6 @@ type ReportFields = {
   kpi_actual?: number | null
   kpi_target?: number | null
   risk_level?: number | null
-  project_id?: string | null
   deploy_plan?: number | null
   description?: string | null
   next_action?: string | null
@@ -44,38 +47,34 @@ type ReportFields = {
   risk_resolution_date?: string | null
 }
 
-export type ReportCreate = ReportFields & {
-  gates?: ReportGateFields[]
-  tasks?: ReportTaskFields[]
+export type ReportSave = ReportFields & {
+  gates?: ReportGateUpdate[] | null
+  tasks?: ReportTaskUpdate[] | null
   created_by?: string | null
-  project_id: string
 }
 
-export type ReportSummary = ReportFields & {
+export type Report = ReportFields & {
+  gates: (ReportGateFields & { gate_id: string; report_id: string | null; sort_order: number | null })[]
+  tasks: (ReportTaskFields & { task_id: string; report_id: string | null; sort_order: number | null })[]
   report_id: string
   created_at: string | null
   created_by: string | null
+  project_id: string
 }
 
-export type Report = ReportSummary & {
-  gates: (ReportGateFields & { gate_id: string; report_id: string | null; sort_order: number | null })[]
-  tasks: (ReportTaskFields & { task_id: string; report_id: string | null; sort_order: number | null })[]
+export function reportPath(projectId: string): string {
+  return `/api/reports/${encodeURIComponent(projectId)}`
 }
 
-export const reportsPath = "/api/reports"
-
-export function getReportLatest(projectId: string): Promise<Report | null> {
-  return api.post<Report | null>(`${reportsPath}/latest`, { project_id: projectId })
+export async function getReport(projectId: string): Promise<Report | null> {
+  try {
+    return await api.get<Report>(reportPath(projectId))
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404 && error.message === "report not found") return null
+    throw error
+  }
 }
 
-export function getReportHistory(projectId: string): Promise<ReportSummary[]> {
-  return api.post<ReportSummary[]>(`${reportsPath}/history`, { project_id: projectId })
-}
-
-export function getReport(reportId: string): Promise<Report> {
-  return api.get<Report>(`${reportsPath}/${encodeURIComponent(reportId)}`)
-}
-
-export function createReport(payload: ReportCreate): Promise<Report> {
-  return api.post<Report>(reportsPath, payload)
+export function saveReport(payload: ReportSave, projectId: string): Promise<Report> {
+  return api.patch<Report>(reportPath(projectId), payload)
 }

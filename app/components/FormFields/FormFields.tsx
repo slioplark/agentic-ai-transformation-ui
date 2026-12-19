@@ -4,6 +4,7 @@ import Checkbox from "@app/components/Checkbox/Checkbox"
 import DatePicker from "@app/components/DatePicker/DatePicker"
 import SelectField, { type SelectFieldOption } from "@app/components/SelectField/SelectField"
 import TextField from "@app/components/TextField/TextField"
+import { Box } from "@mui/material"
 import Stack from "@mui/material/Stack"
 import type { TextFieldProps } from "@mui/material/TextField"
 import dayjs from "dayjs"
@@ -119,7 +120,11 @@ function FormField<T extends FieldValues>({ config, control }: { config: FieldCo
         }
 
         if (config.type === "checkbox") {
-          return <Checkbox {...input} />
+          return (
+            <Box sx={{ mt: 0.5 }}>
+              <Checkbox {...input} />
+            </Box>
+          )
         }
 
         return (
@@ -141,7 +146,7 @@ export default function FormFields<T extends FieldValues>({ control, configs }: 
     <Stack gap={2}>
       {configs.map(({ fields }) => (
         <Stack
-          sx={{ "& > *": { flex: "1 1 auto" } }}
+          sx={{ "& > *": { flex: "1 1 0", minWidth: "min(100%, 240px)" } }}
           gap={2}
           key={fields.map((field) => field.name).join(":")}
           flexWrap="wrap"

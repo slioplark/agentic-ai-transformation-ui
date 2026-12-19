@@ -16,7 +16,7 @@ import ListItemText from "@mui/material/ListItemText"
 import Link from "next/link"
 import styles from "./AppShell.module.css"
 
-type NavItem = { label: string; href: string; icon: SvgIconComponent; adminOnly?: boolean }
+type NavItem = { label: string; href: string; icon: SvgIconComponent; isAdmin?: boolean }
 
 const navItems: readonly NavItem[] = [
   { label: "成效總覽", href: "/", icon: LeaderboardIcon },
@@ -25,7 +25,7 @@ const navItems: readonly NavItem[] = [
   // { label: "專案與 D-gate", href: "/milestones", icon: AccountTreeOutlinedIcon },
   // { label: "公民開發與治理", href: "/learn", icon: HistoryOutlinedIcon },
   // { label: "指標與管理規則", href: "/metrics", icon: ReorderOutlinedIcon },
-  { label: "帳號與授權", href: "/accounts", icon: SettingsOutlinedIcon, adminOnly: true },
+  { label: "帳號與授權", href: "/accounts", icon: SettingsOutlinedIcon, isAdmin: true },
 ]
 
 type SidebarNavigationProps = {
@@ -34,12 +34,12 @@ type SidebarNavigationProps = {
 }
 
 export default function SidebarNavigation({ onNavigate, pathname }: SidebarNavigationProps) {
-  const { isAdmin } = useAuth()
+  const { hasRole } = useAuth()
 
   return (
     <List className={styles.navigationList}>
       {navItems
-        .filter(({ adminOnly }) => !adminOnly || isAdmin)
+        .filter(({ isAdmin }) => !isAdmin || hasRole("admin"))
         .map(({ label, href, icon: Icon }) => {
           const selected = href === "/" ? pathname === "/" : pathname.startsWith(href)
 

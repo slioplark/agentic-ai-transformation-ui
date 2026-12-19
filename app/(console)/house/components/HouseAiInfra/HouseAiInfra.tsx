@@ -6,7 +6,7 @@ import DeploymentStages, { completedStages, stageLabels } from "@app/components/
 import Drawer from "@app/components/Drawer/Drawer"
 import useDrawerStack from "@app/components/Drawer/useDrawerStack"
 import StatusChip from "@app/components/StatusChip/StatusChip"
-import { useReportLatest } from "@lib/hooks/use-reports"
+import { useReport } from "@lib/hooks/use-reports"
 import Box from "@mui/material/Box"
 import Collapse from "@mui/material/Collapse"
 import Typography from "@mui/material/Typography"
@@ -87,7 +87,7 @@ export default function HouseAiInfra() {
   const openProject = (project: ProjectData) => open({ type: "project", projectId: project.project_id })
   const pushProject = (projectId: string) => push({ type: "project", projectId })
 
-  const reportResult = useReportLatest(drawer?.projectId ?? null)
+  const reportResult = useReport(drawer?.projectId ?? null)
 
   return (
     <>

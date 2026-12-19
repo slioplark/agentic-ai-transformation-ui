@@ -1,4 +1,4 @@
-import type { Report, ReportCreate } from "@lib/api/reports"
+import type { Report, ReportSave } from "@lib/api/reports"
 import type { ReportFormValues } from "./report-form.types"
 
 export const reportGates = [
@@ -19,17 +19,20 @@ export function hasInvalidReportGates(report?: Report | null): boolean {
   })
 }
 
-export function getReportDefaultValues(projectId: string, report?: Report | null): ReportFormValues {
+export function getReportDefaultValues(report?: Report | null): ReportFormValues {
   const values: Partial<Report> = { ...report }
   delete values.report_id
   delete values.created_at
+  delete values.created_by
+  delete values.project_id
 
   return {
     ...values,
     gates: reportGates.map((definition) => {
       const gate = report?.gates.find((item) => item.gate_code?.trim().toUpperCase() === definition.gate_code)
-      const { is_done, evidence, first_pass, accepted_date, baseline_date, forecast_date } = gate ?? {}
+      const { gate_id, is_done, evidence, first_pass, accepted_date, baseline_date, forecast_date } = gate ?? {}
       return {
+        gate_id,
         is_done,
         evidence,
         gate_code: definition.gate_code,
@@ -41,23 +44,16 @@ export function getReportDefaultValues(projectId: string, report?: Report | null
     }),
     tasks: (report?.tasks ?? []).map((task) => {
       const fields: Partial<Report["tasks"][number]> = { ...task }
-      delete fields.task_id
       delete fields.report_id
       delete fields.sort_order
       return fields
     }),
-    project_id: projectId,
   }
 }
 
-export function toReportCreate(
-  userId: string | undefined,
-  values: ReportFormValues,
-  projectId: string,
-): ReportCreate {
+export function toReportSave(userId: string | undefined, values: ReportFormValues): ReportSave {
   return {
     ...values,
     created_by: userId,
-    project_id: projectId,
   }
 }

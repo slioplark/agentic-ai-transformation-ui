@@ -50,9 +50,7 @@ export default function HouseOverviewDrawerContent({
             INSIGHT / {insight.name.toUpperCase()}
           </Typography>
         </Stack>
-        <DrawerHeaderActions onClose={navigation.onClose}>
-          <ReportLink projectId={insight.id} />
-        </DrawerHeaderActions>
+        <DrawerHeaderActions onClose={navigation.onClose} />
       </Stack>
       <Stack
         sx={{ mx: "5px" }}

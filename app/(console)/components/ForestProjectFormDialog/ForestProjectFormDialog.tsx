@@ -1,5 +1,6 @@
 import FormFields, { type FormRowConfig } from "@app/components/FormFields/FormFields"
 import type { ForestProject } from "@lib/api/forest-projects"
+import { useAuth } from "@lib/hooks/use-auth"
 import type { ForestProjectBreadcrumb } from "@lib/types/forest-view"
 import CloseIcon from "@mui/icons-material/Close"
 import EditIcon from "@mui/icons-material/Edit"
@@ -39,7 +40,7 @@ function getFormConfigs(disabled: boolean): FormRowConfig<ForestProjectFormValue
   return [
     {
       fields: [
-        { type: "date", name: "target_date", label: "目標完成日", disabled },
+        { type: "date", name: "target_date", label: "Target Date", disabled },
         { type: "text", name: "execution_lead", label: "Execution Lead", disabled },
       ],
     },
@@ -73,6 +74,8 @@ export default function ForestProjectFormDialog({
   insightLabel,
   onClose,
 }: ForestProjectFormDialogProps) {
+  const { hasRole } = useAuth()
+  const isAuth = hasRole("admin")
   const targetDate = dayjs(project.target_date?.trim() ?? "")
   const { control } = useForm<ForestProjectFormValues>({
     defaultValues: {
@@ -92,7 +95,6 @@ export default function ForestProjectFormDialog({
   return (
     <Dialog
       open
-      scroll="paper"
       maxWidth="lg"
       onClose={onClose}
     >
@@ -180,14 +182,16 @@ export default function ForestProjectFormDialog({
             gap={0.5}
             direction="row"
           >
-            <Tooltip title={isEditing ? "儲存" : "編輯"}>
-              <IconButton
-                color={isEditing ? "success" : "warning"}
-                onClick={() => setIsEditing((current) => !current)}
-              >
-                {isEditing ? <SaveIcon /> : <EditIcon />}
-              </IconButton>
-            </Tooltip>
+            {isAuth && (
+              <Tooltip title={isEditing ? "儲存" : "編輯"}>
+                <IconButton
+                  color={isEditing ? "success" : "warning"}
+                  onClick={() => setIsEditing((current) => !current)}
+                >
+                  {isEditing ? <SaveIcon /> : <EditIcon />}
+                </IconButton>
+              </Tooltip>
+            )}
             <Tooltip title="關閉">
               <IconButton onClick={onClose}>
                 <CloseIcon />

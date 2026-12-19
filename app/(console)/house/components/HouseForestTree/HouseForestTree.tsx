@@ -123,7 +123,7 @@ export default function HouseForestTree({ id, label, groves }: HouseForestTreePr
       key={`branch-${branch.node.node_id}`}
       label={
         <HouseForestTreeLabel
-          title={branch.node.name}
+          title={branch.node.name ?? ""}
           count={branch.projects.length}
           icon={Polyline}
         />
@@ -175,7 +175,7 @@ export default function HouseForestTree({ id, label, groves }: HouseForestTreePr
               key={`grove-${grove.node.node_id}`}
               label={
                 <HouseForestTreeLabel
-                  title={grove.node.name}
+                  title={grove.node.name ?? ""}
                   count={grove.projectCount}
                   icon={ForestIcon}
                 />

@@ -4,7 +4,7 @@ import FormFields from "@app/components/FormFields/FormFields"
 import PaperCard from "@app/components/PaperCard/PaperCard"
 import Snackbar from "@app/components/Snackbar/Snackbar"
 import { useAuth } from "@lib/hooks/use-auth"
-import { useCreateReport, useReportLatest } from "@lib/hooks/use-reports"
+import { useReport, useSaveReport } from "@lib/hooks/use-reports"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
@@ -14,7 +14,7 @@ import Tabs from "@mui/material/Tabs"
 import Typography from "@mui/material/Typography"
 import { useEffect, useId, useRef, useState } from "react"
 import { useForm, type FieldPath } from "react-hook-form"
-import { getReportDefaultValues, hasInvalidReportGates, toReportCreate } from "../../report-data"
+import { getReportDefaultValues, hasInvalidReportGates, toReportSave } from "../../report-data"
 import type { ReportFormValues } from "../../report-form.types"
 import styles from "./ReportForm.module.css"
 import ReportMilestones from "./ReportMilestones"
@@ -44,12 +44,12 @@ export default function ReportForm({ area, projectId }: { area: string; projectI
   const [selection, setSelection] = useState<TabSelection>({ tab: "content" })
 
   const { user } = useAuth()
-  const { data: report, error, isLoading } = useReportLatest(projectId)
-  const { trigger: createReport } = useCreateReport()
+  const { data: report, error, isLoading } = useReport(projectId)
+  const { trigger: saveReport } = useSaveReport(projectId)
 
   const { reset, control, trigger, setFocus, getValues, getFieldState } = useForm<ReportFormValues>({
     disabled: isLoading,
-    defaultValues: getReportDefaultValues(projectId, report),
+    defaultValues: getReportDefaultValues(report),
   })
 
   const showDeployment = area === "AI Infrastructure"
@@ -59,8 +59,8 @@ export default function ReportForm({ area, projectId }: { area: string; projectI
   const saveDisabled = isLoading || !!error || invalidGates
 
   useEffect(() => {
-    if (!isLoading && !error) reset(getReportDefaultValues(projectId, report))
-  }, [report, error, isLoading, projectId, reset])
+    if (!isLoading && !error) reset(getReportDefaultValues(report))
+  }, [report, error, isLoading, reset])
 
   useEffect(() => {
     if (selection.field && selection.tab === activeTab) setFocus(selection.field)
@@ -94,7 +94,7 @@ export default function ReportForm({ area, projectId }: { area: string; projectI
         revealFirstInvalidField()
         return
       }
-      await createReport(toReportCreate(user?.user_id, getValues(), projectId))
+      await saveReport(toReportSave(user?.user_id, getValues()))
       setSaved(true)
     } catch {
       return
@@ -218,7 +218,7 @@ export default function ReportForm({ area, projectId }: { area: string; projectI
             color="text.secondary"
             variant="body2"
           >
-            每次儲存都會新增一筆填報紀錄。
+            首次儲存會建立填報資料，之後儲存會更新現有資料。
           </Typography>
         </PaperCard>
         <Button

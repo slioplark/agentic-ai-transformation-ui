@@ -12,13 +12,15 @@ import {
 import { reportGates } from "@(control)/report/report-data"
 import DeploymentProgress from "@app/components/DeploymentProgress/DeploymentProgress"
 import type { DrawerNavigation } from "@app/components/Drawer/DrawerHeaderActions"
-import HouseProjectDrawerHeader from "@app/components/HouseProjectDrawerContent/HouseProjectDrawerHeader"
 import PaperCard from "@app/components/PaperCard/PaperCard"
+import ReportHeader from "@app/components/Report/ReportHeader"
+import ReportKpi from "@app/components/Report/ReportKpi"
+import ReportOwner from "@app/components/Report/ReportOwner"
+import ReportRisk from "@app/components/Report/ReportRisk"
 import StatusChip from "@app/components/StatusChip/StatusChip"
 import ThresholdProgress from "@app/components/ThresholdProgress/ThresholdProgress"
 import type { Report, ReportGateFields } from "@lib/api/reports"
 import Box from "@mui/material/Box"
-import Chip from "@mui/material/Chip"
 import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
@@ -92,7 +94,7 @@ function getReportProgress(gates: ReturnType<typeof getReportedGates>, today: st
             (sum, gate) => sum + (gate.baseline_date && gate.baseline_date <= today ? gate.weight_percent : 0),
             0,
           )
-        : null,
+        : 0,
   }
 }
 
@@ -125,52 +127,25 @@ export default function HouseAiInfraDrawerContent({
 
   if (!project) return null
 
+  const report = reportResult.data
   const isLoading = reportResult.isLoading
-  const isProgressUnavailable = isLoading || !!reportResult.error
-  const report = reportResult.error ? undefined : reportResult.data
   const missingValue = "—"
   const loadingValue = <Skeleton width="100%" />
 
   const reportDate = (value: string | null | undefined) => (value?.trim() ? formatDate(value) : missingValue)
-  const reportValue = (value: string | number | null | undefined) =>
-    isLoading ? loadingValue : value == null || (typeof value === "string" && !value.trim()) ? missingValue : value
 
   const gates = getReportedGates(report)
-  const gateRows = gates.map((gate) => {
-    const date = gate.is_done ? gate.accepted_date : gate.forecast_date
-
-    return {
-      ...gate,
-      evidence: reportValue(gate.evidence),
-      baselineDisplay: reportDate(gate.baseline_date),
-      forecastDisplay: date?.trim() ? `${formatDate(date)} ${gate.is_done ? "實際" : "預測"}` : missingValue,
-    }
-  })
   const status = getReportStatus(gates, today, report)
   const { actual, planned } = getReportProgress(gates, today)
-  const nextCommitment = isProgressUnavailable
-    ? `下一承諾：${missingValue}`
-    : getNextCommitment(gates, missingValue, reportDate)
-  const updated = /^\d{4}-\d{2}-\d{2}/.test(report?.created_at ?? "") ? report?.created_at?.slice(0, 10) : null
+  const nextCommitment = getNextCommitment(gates, missingValue, reportDate)
+  const created = /^\d{4}-\d{2}-\d{2}/.test(report?.created_at ?? "") ? report?.created_at?.slice(0, 10) : null
   const upstream = (dependencies[project.project_id] || []).flatMap((id) =>
     projects.filter((item) => item.project_id === id),
   )
   const downstream = downstreamProjects(project.project_id)
-  const attainment =
-    report?.kpi_actual == null ||
-    report.kpi_baseline == null ||
-    report.kpi_target == null ||
-    report.kpi_target === report.kpi_baseline
-      ? null
-      : Math.round(
-          Math.max(
-            0,
-            Math.min(1, (report.kpi_actual - report.kpi_baseline) / (report.kpi_target - report.kpi_baseline)),
-          ) * 100,
-        )
   return (
     <>
-      <HouseProjectDrawerHeader
+      <ReportHeader
         project={project}
         navigation={navigation}
       />
@@ -205,25 +180,10 @@ export default function HouseAiInfraDrawerContent({
         )}
       </Stack>
       <Box className={styles.summary}>
-        <PaperCard>
-          <Typography
-            color="text.secondary"
-            variant="caption"
-          >
-            單一執行 owner
-          </Typography>
-          {isLoading ? loadingValue : <Typography variant="h6">{report?.owner}</Typography>}
-          {isLoading ? (
-            loadingValue
-          ) : (
-            <Typography
-              color="text.secondary"
-              variant="caption"
-            >
-              Sponsor：{report?.sponsor || missingValue}
-            </Typography>
-          )}
-        </PaperCard>
+        <ReportOwner
+          projectId={projectId}
+          reportResult={reportResult}
+        />
         <PaperCard>
           <Typography
             color="text.secondary"
@@ -232,14 +192,8 @@ export default function HouseAiInfraDrawerContent({
             D-gate 已驗收 / 截至當日計畫
           </Typography>
           <Stack gap={0.5}>
-            <Typography variant="h6">
-              {isLoading
-                ? loadingValue
-                : isProgressUnavailable
-                  ? missingValue
-                  : `${actual == null ? missingValue : `${actual}%`} / ${planned == null ? missingValue : `${planned}%`}`}
-            </Typography>
-            {isProgressUnavailable || actual == null ? null : (
+            <Typography variant="h6">{isLoading ? loadingValue : `${actual}% / ${planned}%`}</Typography>
+            {!isLoading && (
               <ThresholdProgress
                 color={status}
                 value={actual}
@@ -248,33 +202,10 @@ export default function HouseAiInfraDrawerContent({
             )}
           </Stack>
         </PaperCard>
-        <PaperCard>
-          <Typography
-            color="text.secondary"
-            variant="caption"
-          >
-            專案 KPI{report?.kpi_name && ` · ${report?.kpi_name}`}
-          </Typography>
-          {isLoading ? (
-            loadingValue
-          ) : (
-            <Typography variant="h6">
-              {report?.kpi_actual || 0} {report?.kpi_unit}
-            </Typography>
-          )}
-          {isLoading ? (
-            loadingValue
-          ) : (
-            <Typography
-              color="text.secondary"
-              variant="caption"
-            >
-              基準 {report?.kpi_baseline || missingValue} → 目標 {report?.kpi_target || missingValue}{" "}
-              {report?.kpi_unit || missingValue}
-              {attainment === null ? "" : ` · 達成 ${attainment}%`}
-            </Typography>
-          )}
-        </PaperCard>
+        <ReportKpi
+          projectId={projectId}
+          reportResult={reportResult}
+        />
         <PaperCard>
           <Typography
             color="text.secondary"
@@ -290,52 +221,16 @@ export default function HouseAiInfraDrawerContent({
               color="text.secondary"
               variant="caption"
             >
-              更新：{updated ? formatDate(updated) : missingValue} · 預算 NT${project.budget}M / 支出 {project.spent}M
+              更新：{created ? formatDate(created) : missingValue} · 預算 NT${project.budget}M / 支出 {project.spent}M
             </Typography>
           )}
         </PaperCard>
       </Box>
       <>
-        <PaperCard>
-          <Stack
-            gap={0.5}
-            direction="row"
-            alignItems="center"
-          >
-            <Typography variant="h4">負責人最新填報</Typography>
-            {!reportResult.error && (
-              <StatusChip
-                color={report ? "success" : "warning"}
-                label={report ? "已填報" : "尚未人工填報"}
-              />
-            )}
-          </Stack>
-          <Stack gap={0.5}>
-            {isLoading ? loadingValue : <Typography variant="body2">{report?.summary}</Typography>}
-            {isLoading ? (
-              loadingValue
-            ) : (
-              <Typography variant="body2">下一步：{report?.next_action || missingValue}</Typography>
-            )}
-            {isLoading ? (
-              loadingValue
-            ) : (
-              <Typography variant="body2">風險／阻塞：{report?.risk_block_reason || missingValue}</Typography>
-            )}
-            {isLoading ? (
-              loadingValue
-            ) : (
-              <Typography variant="body2">預計解除：{report?.risk_resolution_date || missingValue}</Typography>
-            )}
-            {isLoading ? (
-              loadingValue
-            ) : (
-              <Typography variant="body2">
-                待決策：{report?.decision_request || missingValue} / {report?.decision_due_date || missingValue}
-              </Typography>
-            )}
-          </Stack>
-        </PaperCard>
+        <ReportRisk
+          projectId={projectId}
+          reportResult={reportResult}
+        />
         <DeploymentProgress project={project} />
         <PaperCard>
           <Typography variant="h4">下一步與復原計畫</Typography>
@@ -349,19 +244,23 @@ export default function HouseAiInfraDrawerContent({
                 {report?.next_action && <Typography variant="body2">{report?.next_action}</Typography>}
               </>
             )}
-            <Typography
-              color="text.secondary"
-              variant="caption"
-            >
-              {isLoading ? loadingValue : nextCommitment}
-            </Typography>
+            {isLoading ? (
+              loadingValue
+            ) : (
+              <Typography
+                color="text.secondary"
+                variant="caption"
+              >
+                {nextCommitment}
+              </Typography>
+            )}
           </Stack>
         </PaperCard>
         <DigitalGateCard
-          gates={gateRows}
+          gates={gates}
           caption="權重總和 100% · 關卡資料來自最新報告"
           isLoading={isLoading}
-          isUnavailable={isProgressUnavailable}
+          isUnavailable={isLoading}
         />
         <RelatedProjectsCard
           project={project}

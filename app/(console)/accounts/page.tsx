@@ -14,6 +14,7 @@ import InputAdornment from "@mui/material/InputAdornment"
 import MenuItem from "@mui/material/MenuItem"
 import Stack from "@mui/material/Stack"
 import TextField from "@mui/material/TextField"
+import { redirect } from "next/navigation"
 import { useState } from "react"
 import { useSWRConfig } from "swr"
 import AccountAddDilaogButton from "./AccountAddDilaogButton"
@@ -24,10 +25,12 @@ export default function AccountsPage() {
   const [roleFilter, setRoleFilter] = useState<UserRole | "">("")
   const [searchTerm, setSearchTerm] = useState("")
   const [searchResults, setSearchResults] = useState<Set<string> | null>(null)
-  const { user } = useAuth()
+  const { user, hasRole } = useAuth()
   const { data: users, error, isLoading } = useUsers()
   const { mutate } = useSWRConfig()
   const { isMutating, trigger: updateRole } = useUpdateUserRole()
+
+  if (!hasRole("admin")) redirect("/")
 
   const accounts: Account[] = (users ?? []).map((item) => {
     const profile = user?.user_id === item.user_id ? user : null
@@ -83,19 +86,9 @@ export default function AccountsPage() {
 
   const configs: Config<Account>[] = [
     {
-      key: "name",
-      header: "姓名",
-      render: (account) => account.name,
-    },
-    {
       key: "user_id",
       header: "工號",
       render: (account) => account.user_id,
-    },
-    {
-      key: "department",
-      header: "部門",
-      render: (account) => account.department,
     },
     {
       key: "role",

@@ -7,9 +7,9 @@ import Tooltip from "@mui/material/Tooltip"
 import Link from "next/link"
 
 export default function ReportLink({ projectId }: { projectId: string }) {
-  const { isAdmin } = useAuth()
+  const { hasRole } = useAuth()
 
-  if (!isAdmin) return null
+  if (!hasRole("editor")) return null
 
   return (
     <Tooltip title="填報">

@@ -4,7 +4,7 @@ import { styled } from "@mui/material/styles"
 import type { ComponentType } from "react"
 
 type TextBadgeProps = Omit<TypographyProps<"span">, "children" | "color" | "variant"> & {
-  size?: "small" | "medium" | "large"
+  size?: "small" | "medium"
   label: string
   color?: Exclude<ChipProps["color"], "default" | undefined>
   variant?: ChipProps["variant"]
@@ -18,39 +18,28 @@ const StyledTypography = styled(TypographyWithoutVariant, {
   size = "medium",
   theme,
   color,
-  variant,
+  variant = "filled",
 }) => {
+  const { palette } = theme
+  const paletteColor = color ? palette[color] : undefined
+  const outlined = variant === "outlined"
   const sizeStyles = {
     small: { fontSize: "10px" },
-    large: theme.typography.h6,
     medium: theme.typography.body2,
   }
 
-  const sharedStyles = {
+  return {
+    ...sizeStyles[size],
     width: "fit-content",
     padding: "0 4px",
     borderRadius: "4px",
-    ...sizeStyles[size],
-  }
-
-  if (!color) {
-    return {
-      ...sharedStyles,
-      color: theme.palette.text.primary,
-      border: variant === "outlined" ? `1px solid ${theme.palette.divider}` : undefined,
-      backgroundColor: variant === "outlined" ? "transparent" : theme.palette.action.selected,
-    }
-  }
-
-  return {
-    ...sharedStyles,
-    color: variant === "outlined" ? theme.palette[color].main : theme.palette[color].contrastText,
-    border: variant === "outlined" ? `1px solid ${theme.palette[color].main}` : undefined,
-    backgroundColor: variant === "outlined" ? "transparent" : theme.palette[color].main,
+    color: (outlined ? paletteColor?.main : paletteColor?.contrastText) ?? palette.text.primary,
+    border: outlined ? `1px solid ${paletteColor?.main ?? palette.divider}` : undefined,
+    backgroundColor: outlined ? "transparent" : (paletteColor?.main ?? palette.action.selected),
   }
 })
 
-export default function TextBadge({ size, label, color, variant = "filled", ...props }: TextBadgeProps) {
+export default function TextBadge({ size, label, color, variant, ...props }: TextBadgeProps) {
   return (
     <StyledTypography
       {...props}

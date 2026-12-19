@@ -14,6 +14,7 @@ export function DrawerBackButton({ onBack }: Pick<DrawerNavigation, "onBack">) {
   return onBack ? (
     <Tooltip title="返回">
       <IconButton
+        sx={{ mx: "-4px" }}
         size="small"
         onClick={onBack}
       >
