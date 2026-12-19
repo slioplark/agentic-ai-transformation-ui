@@ -4,12 +4,16 @@
 }
 
 .drawerHeader {
-  flex-wrap: wrap;
-  gap: 0 8px;
-  padding: 24px 16px;
+  display: grid;
+  padding: 24px var(--drawer-inset);
+  column-gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .drawerContent {
+  --drawer-inset: 16px;
+  --navigation-item-padding: 10px;
+
   display: flex;
   width: 252px;
   height: 100%;
@@ -19,26 +23,23 @@
   background-color: #132c47;
 }
 
-.brandName {
-  color: #fff;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 40px;
+.drawerContentCollapsed .menuButton {
+  grid-area: 1 / 1;
+  justify-self: start;
 }
 
 .drawerContentCollapsed .brandName,
-.drawerContentCollapsed .brandTagline,
 .drawerContentCollapsed .navigationLabel,
 .drawerContentCollapsed .drawerFooter {
   visibility: hidden;
 }
 
-.brandTagline {
-  flex-basis: 100%;
-  margin: 0 12px;
-  font-weight: 800;
-  white-space: nowrap;
-  color: #9fc6d5;
+.brandName {
+  color: #c7e8e5;
+  line-height: 1.25;
+  font-family: "Avenir Next", var(--app-font-sans);
+  letter-spacing: 0.03em;
+  margin-inline-start: var(--navigation-item-padding);
 }
 
 .navWrap {
@@ -52,7 +53,7 @@
 }
 
 .navigationContainer {
-  padding: 16px;
+  padding: var(--drawer-inset);
 }
 
 .navigationList {
@@ -62,7 +63,7 @@
 }
 
 .navigationItem {
-  padding: 10px;
+  padding: var(--navigation-item-padding);
   color: #bdcdda;
 }
 

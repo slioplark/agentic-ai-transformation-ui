@@ -1,29 +1,29 @@
-import MenuIcon from "@mui/icons-material/Menu"
+import MenuOpenIcon from "@mui/icons-material/MenuOpen"
 import IconButton from "@mui/material/IconButton"
 import Toolbar from "@mui/material/Toolbar"
 import Typography from "@mui/material/Typography"
 import styles from "./AppShell.module.css"
 
-export default function Brand({ onToggle, collapsed }: { onToggle?: () => void; collapsed: boolean }) {
+export default function Brand({ collapsed, onToggle }: { collapsed: boolean; onToggle?: () => void }) {
   return (
     <Toolbar className={styles.drawerHeader}>
+      <Typography
+        variant="h6"
+        component="p"
+        className={styles.brandName}
+      >
+        AGENTIC AI
+        <br />
+        TRANSFORMATION
+      </Typography>
       {onToggle && (
         <IconButton
-          title={collapsed ? "展開選單" : "收合選單"}
-          onClick={onToggle}
           className={styles.menuButton}
-          aria-expanded={!collapsed}
+          onClick={onToggle}
         >
-          <MenuIcon />
+          <MenuOpenIcon sx={collapsed ? { transform: "scaleX(-1)" } : undefined} />
         </IconButton>
       )}
-      <Typography className={styles.brandName}>UMC</Typography>
-      <Typography
-        className={styles.brandTagline}
-        variant="caption"
-      >
-        AGENTIC AI TRANSFORMATION
-      </Typography>
     </Toolbar>
   )
 }
