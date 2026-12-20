@@ -3,9 +3,10 @@
 import type { User } from "@lib/api/auth"
 import { useSignOut } from "@lib/hooks/use-sign-out"
 import { clearSessionUser, sessionCacheKey } from "@lib/session-storage"
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined"
+import ApartmentOutlinedIcon from "@mui/icons-material/ApartmentOutlined"
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined"
 import Avatar from "@mui/material/Avatar"
-import ListItemIcon from "@mui/material/ListItemIcon"
 import ListItemText from "@mui/material/ListItemText"
 import Menu from "@mui/material/Menu"
 import MenuItem from "@mui/material/MenuItem"
@@ -87,10 +88,19 @@ export default function AccountMenu({ user }: { user: User }) {
             secondary={userProfile.user_id}
           />
         </MenuItem>
-        <MenuItem onClick={handleSignOut}>
-          <ListItemIcon>
-            <LogoutOutlinedIcon fontSize="small" />
-          </ListItemIcon>
+        <MenuItem sx={{ display: "flex", gap: 1 }}>
+          <AccountCircleOutlinedIcon fontSize="small" />
+          <ListItemText>{userProfile.role || "Viewer"}</ListItemText>
+        </MenuItem>
+        <MenuItem sx={{ display: "flex", gap: 1 }}>
+          <ApartmentOutlinedIcon fontSize="small" />
+          <ListItemText>{userProfile.department}</ListItemText>
+        </MenuItem>
+        <MenuItem
+          sx={{ display: "flex", gap: 1 }}
+          onClick={handleSignOut}
+        >
+          <LogoutOutlinedIcon fontSize="small" />
           <ListItemText>登出</ListItemText>
         </MenuItem>
       </Menu>
